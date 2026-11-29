@@ -9,7 +9,7 @@ category: Chile
 author: Violeta Chang
 authorRole: Directora
 image: https://res.cloudinary.com/b436ebkd/image/upload/v1795959523/Violeta_Chang_Lanzamiento_1.jpg
-photoCredit: "Foto: Archivo Violeta Chang"
+photoCredit: "Foto: Violeta Chang"
 titular_principal: true
 sponsored: false
 ---
