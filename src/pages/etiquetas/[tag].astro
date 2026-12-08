@@ -101,7 +101,7 @@ function fotoOptimizada(url: string | undefined, ancho: number) {
               </div>
               <h2 style="font-size: 1.05rem; line-height: 1.4; margin: 6px 0;">{item.data.title}</h2>
               <div style="font-size: 0.85rem; color: #64748B;">
-                {new Date(item.data.pubDate).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })}
+                {new Date(item.data.pubDate).toLocaleDateString('es-CL', { timeZone: 'America/Santiago', day: 'numeric', month: 'long', year: 'numeric' })}
               </div>
             </div>
           </a>
