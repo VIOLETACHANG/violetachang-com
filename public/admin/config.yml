@@ -23,8 +23,8 @@ collections:
             - { label: "Bajada / Resumen SEO", name: "description", widget: "text" }
             - { label: "Fecha y Hora de Publicación (Programa aquí)", name: "pubDate", widget: "datetime" }
             - { label: "Categoría", name: "category", widget: "select", options: ["Política", "Judicial", "Economía", "Medioambiente", "Deportes", "Cultura", "Crónica", "Opinión", "Sociedad", "Ciencia y Tecnología", "Patrocinados", "Educación", "Reportajes", "Utilidad Pública"] }
-            - { label: "Slug personalizado (opcional)", name: "slug", widget: "string", required: false, hint: "Si lo dejas vacío, se genera solo desde el titular. Si lo escribes, úsalo sin espacios, con guiones, ej: acusacion-contra-rabat. Ese será el final de la URL." }
-            - { label: "Etiquetas (máximo 5)", name: "tags", widget: "list", required: false, max: 5, hint: "Escribe una por una. Ej: Concurso Público, Rabat, Corte Suprema. Si no pones ninguna, no pasa nada.", field: { label: "Etiqueta", name: "tag", widget: "string" } }
+            - { label: "Slug personalizado (opcional)", name: "slug_personalizado", widget: "string", required: false }
+            - { label: "Etiquetas (máximo 5)", name: "tags", widget: "list", required: false }
             - { label: "Autor / Periodista", name: "author", widget: "string", default: "Violeta Chang" }
             - { label: "Cargo del Autor", name: "authorRole", widget: "string", default: "Directora", required: false }
             - { label: "Fotografía Principal (Cloudinary)", name: "image", widget: "image", required: false }
