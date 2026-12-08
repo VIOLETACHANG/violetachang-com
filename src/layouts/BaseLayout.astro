@@ -155,10 +155,13 @@ function slugifyTaxonomy(value: string): string {
     }
     .primary-nav__list li a:hover { color: var(--purple-mid); border-bottom: 3px solid var(--green-wa); }
 
-    /* FRANJA SECUNDARIA - Explora también */
+    /* FRANJA SECUNDARIA - Explora también - AHORA VA ABAJO */
     .secondary-nav {
       background: #FFFFFF;
-      border-bottom: 1px solid var(--border-light);
+      border-top: 1px solid var(--border-light);
+      border-bottom: none;
+      margin-top: 40px;
+      padding: 16px 0;
     }
     .secondary-nav__inner {
       max-width: 1200px;
@@ -199,7 +202,7 @@ function slugifyTaxonomy(value: string): string {
       background: var(--purple-dark);
       color: #F8FAFC;
       padding: 40px 20px;
-      margin-top: 50px;
+      margin-top: 0;
       font-size: 0.9rem;
     }
     .footer-grid {
@@ -293,20 +296,19 @@ function slugifyTaxonomy(value: string): string {
     </ul>
   </nav>
 
+  <slot />
+
   <nav class="secondary-nav" aria-label="Más secciones y accesos">
     <div class="secondary-nav__inner">
       <span class="secondary-nav__label">Explora también</span>
       <ul class="secondary-nav__list">
-        <li><a href="/">Portada</a></li>
-        <li><a href={`/categorias/${slugifyTaxonomy('Chile')}/`}>Chile</a></li>
-        <li><a href={`/categorias/${slugifyTaxonomy('Actualidad')}/`}>Actualidad</a></li>
+        <li><a href={`/categorias/${slugifyTaxonomy('Educación')}/`}>Educación</a></li>
+        <li><a href={`/categorias/${slugifyTaxonomy('Reportajes')}/`}>Reportajes</a></li>
         <li><a href="/#podcast">Podcast &amp; Multimedia</a></li>
         <li><a href="/#publicidad" class="nav-ads">Publicidad / Tarifas</a></li>
       </ul>
     </div>
   </nav>
-
-  <slot />
 
   <footer>
     <div class="footer-grid">
