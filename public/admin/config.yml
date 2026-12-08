@@ -22,7 +22,26 @@ collections:
       - { label: "Titular", name: "title", widget: "string" }
       - { label: "Bajada / Resumen SEO", name: "description", widget: "text" }
       - { label: "Fecha y Hora de Publicación (Programa aquí)", name: "pubDate", widget: "datetime" }
-      - { label: "Categoría", name: "category", widget: "select", options: ["Política", "Judicial", "Economía", "Medioambiente", "Deportes", "Cultura", "Crónica", "Opinión", "Sociedad", "Ciencia y Tecnología", "Patrocinados", "Educación", "Reportajes", "Utilidad Pública"] }
+            - label: "Categoría"
+        name: "category"
+        widget: "select"
+        multiple: true
+        required: false
+        options:
+          - "Política"
+          - "Judicial"
+          - "Economía"
+          - "Medioambiente"
+          - "Deportes"
+          - "Cultura"
+          - "Crónica"
+          - "Opinión"
+          - "Sociedad"
+          - "Ciencia y Tecnología"
+          - "Patrocinados"
+          - "Educación"
+          - "Reportajes"
+          - "Utilidad Pública"
       - { label: "Autor / Periodista", name: "author", widget: "string", default: "Violeta Chang" }
       - { label: "Cargo del Autor", name: "authorRole", widget: "string", default: "Directora", required: false }
       - label: "Etiquetas para pinchar (elige varias)"
