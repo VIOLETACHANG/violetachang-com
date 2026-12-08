@@ -1,7 +1,7 @@
 ---
 title: Fuerza Regida anuncia su debut en Chile
 description: Cuándo son los conciertos en Santander Arena y venta de entradas...
-pubDate: 2026-11-30T22:59:27.626Z
+pubDate: 2026-11-30T10:01:27.626Z
 category:
   - Cultura
 author: Violeta Chang
