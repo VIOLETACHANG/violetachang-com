@@ -3,7 +3,7 @@ title: "Medidores de Enel: aún no hay monto ni fecha para las devoluciones"
 description: Pese a los reclamos en Pudahuel por boletas de hasta más de $1
   millón, sigue sin definirse cuántas cuentas se corregirán ni cuánto dinero se
   restituirá.
-pubDate: 2026-11-28T14:22:36.984Z
+pubDate: 2026-11-27T14:22:36.984Z
 category: Crónica
 author: Violeta Chang
 authorRole: Directora
