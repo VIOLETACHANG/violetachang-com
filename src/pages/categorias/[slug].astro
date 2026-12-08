@@ -43,8 +43,43 @@ function slugifyTaxonomy(value: string): string {
 }
 
 export async function getStaticPaths() {
-  return ALL_CATEGORIES.map((category) => ({
-    params: { slug: slugifyTaxonomy(category) },
+  const MAIN_MENU_CATEGORIES_INNER = [
+    'Política',
+    'Judicial',
+    'Economía',
+    'Medioambiente',
+    'Deportes',
+    'Cultura',
+    'Crónica',
+    'Opinión',
+    'Sociedad',
+    'Ciencia y Tecnología',
+    'Patrocinados',
+  ];
+
+  const HISTORIC_CATEGORIES_INNER = [
+    'Chile',
+    'Actualidad',
+    'Cultura y Eventos',
+    'Podcast & Multimedia',
+    'Educación',
+    'Internacional',
+  ];
+
+  const ALL_CATEGORIES_INNER = [...MAIN_MENU_CATEGORIES_INNER, ...HISTORIC_CATEGORIES_INNER];
+
+  function slugifyTaxonomyInner(value: string): string {
+    return value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/&/g, ' y ')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+  }
+
+  return ALL_CATEGORIES_INNER.map((category) => ({
+    params: { slug: slugifyTaxonomyInner(category) },
     props: { category },
   }));
 }
