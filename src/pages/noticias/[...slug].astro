@@ -13,6 +13,18 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await entry.render();
 
+function slugifyTag(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' y ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+const tags = entry.data.tags ?? [];
+
 const newsSchema = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "NewsArticle",
@@ -41,6 +53,10 @@ const newsSchema = JSON.stringify({
     .article-body p { margin-bottom: 18px; }
     .article-body h2, .article-body h3 { font-family: 'Merriweather', serif; color: #4C1D95; margin: 24px 0 12px; }
     .ad-box { background: #F8FAFC; border: 1px dashed #94A3B8; height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 15px; border-radius: 8px; }
+    .tags-box { margin-top: 28px; padding-top: 18px; border-top: 1px solid #E2E8F0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .tags-label { font-size: 0.82rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #4C1D95; margin-right: 4px; }
+    .tag-pill { display: inline-block; padding: 6px 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 20px; font-size: 0.88rem; font-weight: 600; color: #1E1B4B; text-decoration: none; }
+    .tag-pill:hover { background: #EDE9FE; color: #4C1D95; border-color: #DDD6FE; }
   </style>
 
   <div class="article-wrapper">
@@ -64,6 +80,15 @@ const newsSchema = JSON.stringify({
       <div class="article-body">
         <Content />
       </div>
+
+      {tags.length > 0 && (
+        <div class="tags-box">
+          <span class="tags-label">Etiquetas:</span>
+          {tags.map((tag) => (
+            <a class="tag-pill" href={`/etiquetas/${slugifyTag(tag)}/`}>{tag}</a>
+          ))}
+        </div>
+      )}
 
       {entry.data.videoUrl && (
         <div style="margin-top:25px; padding:15px; background:#F8FAFC; border-radius:8px;">
