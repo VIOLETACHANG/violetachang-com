@@ -2,39 +2,34 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
-const MAIN_MENU_CATEGORIES = [
-  'Política',
-  'Judicial',
-  'Economía',
-  'Medioambiente',
-  'Deportes',
-  'Cultura',
-  'Crónica',
-  'Opinión',
-  'Sociedad',
-  'Ciencia y Tecnología',
-  'Patrocinados',
-];
+export async function getStaticPaths() {
+  const noticias = await getCollection('noticias');
 
-const HISTORIC_CATEGORIES = [
-  'Chile',
-  'Actualidad',
-  'Cultura y Eventos',
-  'Podcast & Multimedia',
-  'Educación',
-  'Internacional',
-  'Reportajes',
-  'Utilidad Pública',
-];
+  function limpiarSlug(valor: string): string {
+    return valor
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
 
-const ALL_CATEGORIES = [...MAIN_MENU_CATEGORIES, ...HISTORIC_CATEGORIES];
+  return noticias.map((entry) => {
+    const personalizado = entry.data.slug_personalizado
+      ? limpiarSlug(entry.data.slug_personalizado)
+      : '';
+    return {
+      params: { slug: personalizado || entry.slug },
+      props: { entry },
+    };
+  });
+}
 
-const CATEGORY_ARCHIVE_ALIASES: Record<string, string[]> = {
-  Cultura: ['Cultura y Eventos'],
-  Crónica: ['Actualidad'],
-};
+const { entry } = Astro.props;
+const { Content } = await entry.render();
 
-function slugifyTaxonomy(value: string): string {
+function slugifyTag(value: string): string {
   return value
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -44,97 +39,125 @@ function slugifyTaxonomy(value: string): string {
     .replace(/^-|-$/g, '');
 }
 
-export async function getStaticPaths() {
-  const MAIN_MENU_CATEGORIES_INNER = [
-    'Política',
-    'Judicial',
-    'Economía',
-    'Medioambiente',
-    'Deportes',
-    'Cultura',
-    'Crónica',
-    'Opinión',
-    'Sociedad',
-    'Ciencia y Tecnología',
-    'Patrocinados',
-  ];
+const categorias = Array.isArray(entry.data.category)
+  ? entry.data.category
+  : entry.data.category
+    ? [entry.data.category]
+    : [];
 
-  const HISTORIC_CATEGORIES_INNER = [
-    'Chile',
-    'Actualidad',
-    'Cultura y Eventos',
-    'Podcast & Multimedia',
-    'Educación',
-    'Internacional',
-    'Reportajes',
-    'Utilidad Pública',
-  ];
+const tags = [...new Set([
+  ...(entry.data.tags_fijas ?? []),
+  ...(entry.data.tags ?? []),
+])];
 
-  const ALL_CATEGORIES_INNER = [...MAIN_MENU_CATEGORIES_INNER, ...HISTORIC_CATEGORIES_INNER];
+const esPatrocinado =
+  categorias.includes('Patrocinados') ||
+  Boolean(entry.data.sponsored) ||
+  Boolean(entry.data.sponsorName);
+const esComunicado = tags.includes('Comunicado');
+const fechaPublicacion = new Date(entry.data.pubDate);
 
-  function slugifyTaxonomyInner(value: string): string {
-    return value
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .replace(/&/g, ' y ')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '');
-  }
-
-  return ALL_CATEGORIES_INNER.map((category) => ({
-    params: { slug: slugifyTaxonomyInner(category) },
-    props: { category },
-  }));
+function fotoOptimizada(url: string | undefined, ancho: number) {
+  if (!url || !url.includes('/upload/')) return url;
+  return url.replace('/upload/', `/upload/f_auto,q_auto,w_${ancho},c_fill,g_auto,ar_16:9/`);
 }
 
-const { category } = Astro.props;
-const now = new Date();
-const allNews = await getCollection('noticias');
-
-const news = allNews
-  .filter((item) => item.data.pubDate <= now)
-  .filter((item) => {
-    const cat = item.data.category;
-    if (cat === category) return true;
-    if (CATEGORY_ARCHIVE_ALIASES[category]?.includes(cat)) return true;
-    if (category === 'Patrocinados' && (item.data as any).sponsored === true) return true;
-    return false;
-  })
-  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+const newsSchema = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "NewsArticle",
+  "headline": entry.data.title,
+  "description": entry.data.description,
+  ...(entry.data.image ? { "image": [fotoOptimizada(entry.data.image, 1200)] } : {}),
+  "datePublished": fechaPublicacion.toISOString(),
+  "author": [{ "@type": "Person", "name": entry.data.author }],
+  "publisher": {
+    "@type": "Organization",
+    "name": "Violeta Chang - Holding Le Merrer Chang SpA"
+  }
+});
 ---
+<BaseLayout title={`${entry.data.title} | Violeta Chang`} description={entry.data.description} schema={newsSchema}>
+  <style>
+    .article-wrapper { max-width: 1100px; margin: 30px auto; padding: 0 20px; display: grid; grid-template-columns: 2.2fr 1fr; gap: 35px; }
+    @media (max-width: 850px) { .article-wrapper { grid-template-columns: 1fr; } }
+    .badges-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .badge { display: inline-block; background: #4C1D95; color: #FFF; font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; }
+    .badge-sponsored { background: #F59E0B; color: #000; }
+    h1.article-title { font-family: 'Merriweather', serif; font-size: 2.1rem; line-height: 1.25; color: #1E1B4B; margin-bottom: 12px; }
+    .lead { font-size: 1.15rem; color: #334155; margin-bottom: 18px; font-weight: 500; }
+    .meta-box { border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; padding: 10px 0; margin-bottom: 20px; font-size: 0.9rem; color: #475569; }
+    .main-img { width: 100%; border-radius: 10px; max-height: 480px; object-fit: cover; }
+    .photo-credit { font-size: 0.8rem; color: #64748B; font-style: italic; margin: 6px 0 22px; }
+    .article-body { font-size: 1.08rem; max-width: 68ch; }
+    .article-body p { margin-bottom: 18px; }
+    .article-body h2, .article-body h3 { font-family: 'Merriweather', serif; color: #4C1D95; margin: 24px 0 12px; }
+    .ad-box { background: #F8FAFC; border: 1px dashed #94A3B8; height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 15px; border-radius: 8px; }
+    .tags-box { margin-top: 28px; padding-top: 18px; border-top: 1px solid #E2E8F0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .tags-label { font-size: 0.82rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #4C1D95; margin-right: 4px; }
+    .tag-pill { display: inline-block; padding: 6px 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 20px; font-size: 0.88rem; font-weight: 600; color: #1E1B4B; text-decoration: none; }
+    .tag-pill:hover { background: #EDE9FE; color: #4C1D95; border-color: #DDD6FE; }
+  </style>
 
-<BaseLayout
-  title={`${category} — Violeta Chang`}
-  description={`Noticias de ${category} en Violeta Chang. Veritas Ante Omnia.`}
->
-  <main style="max-width: 1200px; margin: 0 auto; padding: 30px 20px;">
-    <h1 style="font-family: Merriweather, serif; color: #4C1D95; font-size: 2rem; margin-bottom: 6px;">{category}</h1>
-    <p style="color: #64748B; margin-bottom: 25px;">
-      {news.length} {news.length === 1 ? 'noticia' : 'noticias'} en esta sección
-    </p>
-
-    {news.length === 0 ? (
-      <p>Pronto publicaremos noticias en esta sección.</p>
-    ) : (
-      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
-        {news.map((item) => (
-          <a href={`/noticias/${item.slug}/`} style="text-decoration: none; color: inherit; border: 1px solid #E2E8F0; border-radius: 10px; overflow: hidden; display: block;">
-            {item.data.image && (
-              <img src={item.data.image} alt={item.data.title} style="width: 100%; height: 180px; object-fit: cover; display: block;" />
-            )}
-            <div style="padding: 14px;">
-              <div style="font-size: 0.8rem; color: #15803D; font-weight: 700; text-transform: uppercase;">{item.data.category}</div>
-              <h2 style="font-size: 1.05rem; line-height: 1.4; margin: 6px 0;">{item.data.title}</h2>
-              <div style="font-size: 0.85rem; color: #64748B;">
-                {item.data.pubDate.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })}
-              </div>
-            </div>
-          </a>
+  <div class="article-wrapper">
+    <article>
+      <div class="badges-row">
+        {categorias.filter((cat) => cat !== 'Patrocinados').map((cat) => (
+          <span class="badge">{cat}</span>
         ))}
+        {esPatrocinado && (
+          <span class="badge badge-sponsored">
+            Contenido Patrocinado {entry.data.sponsorName ? `• ${entry.data.sponsorName}` : ''}
+          </span>
+        )}
+        {esComunicado && <span class="badge">Comunicado de Prensa</span>}
       </div>
-    )}
 
-    <p style="margin-top: 30px;"><a href="/" style="color: #15803D; font-weight: 700;">← Volver a Portada</a></p>
-  </main>
+      <h1 class="article-title">{entry.data.title}</h1>
+      <p class="lead">{entry.data.description}</p>
+      <div class="meta-box">
+        Por <strong>{entry.data.author}</strong> {entry.data.authorRole ? `(${entry.data.authorRole})` : ''} • Publicado el {fechaPublicacion.toLocaleDateString('es-CL')}
+      </div>
+
+      {entry.data.image && (
+        <div>
+          <img
+            src={fotoOptimizada(entry.data.image, 1200)}
+            srcset={`${fotoOptimizada(entry.data.image, 600)} 600w, ${fotoOptimizada(entry.data.image, 1200)} 1200w`}
+            sizes="(max-width: 850px) 100vw, 700px"
+            alt={entry.data.title}
+            class="main-img"
+            loading="eager"
+            fetchpriority="high"
+          />
+          {entry.data.photoCredit && <div class="photo-credit">{entry.data.photoCredit}</div>}
+        </div>
+      )}
+
+      <div class="article-body">
+        <Content />
+      </div>
+
+      {tags.length > 0 && (
+        <div class="tags-box">
+          <span class="tags-label">Etiquetas:</span>
+          {tags.map((tag) => (
+            <a class="tag-pill" href={`/etiquetas/${slugifyTag(tag)}/`}>{tag}</a>
+          ))}
+        </div>
+      )}
+
+      {entry.data.videoUrl && (
+        <div style="margin-top:25px; padding:15px; background:#F8FAFC; border-radius:8px;">
+          <strong>Video relacionado:</strong> <a href={entry.data.videoUrl} target="_blank" rel="noopener noreferrer" class="seo-link">Ver transmisión / video completo aquí</a>
+        </div>
+      )}
+    </article>
+
+    <aside>
+      <div class="ad-box">
+        <strong>Auspiciador (300x250 px)</strong>
+        <a href="/#publicidad" class="seo-link" style="margin-top:8px;">Anuncia aquí</a>
+      </div>
+    </aside>
+  </div>
 </BaseLayout>
