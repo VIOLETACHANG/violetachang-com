@@ -13,24 +13,22 @@ media_library:
 locale: "es"
 
 collections:
-    - name: "noticias"
+  - name: "noticias"
     label: "Noticias y Artículos"
     folder: "src/content/noticias"
     create: true
     slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
     fields:
-            - { label: "Titular", name: "title", widget: "string" }
-            - { label: "Bajada / Resumen SEO", name: "description", widget: "text" }
-            - { label: "Fecha y Hora de Publicación (Programa aquí)", name: "pubDate", widget: "datetime" }
-            - { label: "Categoría", name: "category", widget: "select", options: ["Política", "Judicial", "Economía", "Medioambiente", "Deportes", "Cultura", "Crónica", "Opinión", "Sociedad", "Ciencia y Tecnología", "Patrocinados", "Educación", "Reportajes", "Utilidad Pública"] }
-            - { label: "Slug personalizado (opcional)", name: "slug_personalizado", widget: "string", required: false }
-            - { label: "Etiquetas (máximo 5)", name: "tags", widget: "list", required: false }
-            - { label: "Autor / Periodista", name: "author", widget: "string", default: "Violeta Chang" }
-            - { label: "Cargo del Autor", name: "authorRole", widget: "string", default: "Directora", required: false }
-            - { label: "Fotografía Principal (Cloudinary)", name: "image", widget: "image", required: false }
-            - { label: "Crédito de la Fotografía", name: "photoCredit", widget: "string", default: "Foto: Archivo Violeta Chang", required: false }
-            - { label: "Enlace Video YouTube o TikTok", name: "videoUrl", widget: "string", required: false }
-            - { label: "¿Es Titular Principal?", name: "titular_principal", widget: "boolean", default: false }
-            - { label: "¿Es Contenido Patrocinado?", name: "sponsored", widget: "boolean", default: false, required: false }
-            - { label: "Nombre del Auspiciador", name: "sponsorName", widget: "string", required: false }
-            - { label: "Cuerpo de la Noticia (Links se marcan en verde)", name: "body", widget: "markdown" }
+      - { label: "Titular", name: "title", widget: "string" }
+      - { label: "Bajada / Resumen SEO", name: "description", widget: "text" }
+      - { label: "Fecha y Hora de Publicación (Programa aquí)", name: "pubDate", widget: "datetime" }
+      - { label: "Categoría", name: "category", widget: "select", options: ["Política", "Economía", "Cultura y Eventos", "Deportes", "Crónica", "Ciencia y Tecnología", "Medioambiente", "Opinión"] }
+      - { label: "Autor / Periodista", name: "author", widget: "string", default: "Violeta Chang" }
+      - { label: "Cargo del Autor", name: "authorRole", widget: "string", default: "Directora", required: false }
+      - { label: "Fotografía Principal (Cloudinary)", name: "image", widget: "image", required: false }
+      - { label: "Crédito de la Fotografía", name: "photoCredit", widget: "string", default: "Foto: Archivo Violeta Chang", required: false }
+      - { label: "Enlace Video YouTube o TikTok", name: "videoUrl", widget: "string", required: false }
+      - { label: "¿Es Titular Principal?", name: "titular_principal", widget: "boolean", default: false }
+     
+      - { label: "Nombre del Auspiciador", name: "sponsorName", widget: "string", required: false }
+      - { label: "Cuerpo de la Noticia (Links se marcan en verde)", name: "body", widget: "markdown" }
