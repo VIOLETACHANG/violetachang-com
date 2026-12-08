@@ -14,6 +14,9 @@ const noticias = defineCollection({
     videoUrl: z.string().optional(),
     sponsored: z.boolean().default(false),
     sponsorName: z.string().optional(),
+    // ETIQUETAS - opcional, nunca obligatorio, máximo 5
+    // Si no pones ninguna, la noticia se publica igual, no se bloquea
+    tags: z.array(z.string()).max(5).optional().default([]),
   }),
 });
 
