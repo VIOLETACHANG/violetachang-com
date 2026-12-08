@@ -2,16 +2,46 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
+function limpiarSlug(valor: string): string {
+  return valor
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 export async function getStaticPaths() {
   const noticias = await getCollection('noticias');
-  return noticias.map((entry) => ({
-    params: { slug: entry.slug },
-    props: { entry },
-  }));
+
+  function limpiarSlugInner(valor: string): string {
+    return valor
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+
+  return noticias.map((entry) => {
+    const personalizado = entry.data.slug_personalizado
+      ? limpiarSlugInner(entry.data.slug_personalizado)
+      : '';
+    return {
+      params: { slug: personalizado || entry.slug },
+      props: { entry },
+    };
+  });
 }
 
 const { entry } = Astro.props;
 const { Content } = await entry.render();
+
+const slugFinal = entry.data.slug_personalizado
+  ? limpiarSlug(entry.data.slug_personalizado) || entry.slug
+  : entry.slug;
 
 function slugifyTag(value: string): string {
   return value
@@ -23,44 +53,68 @@ function slugifyTag(value: string): string {
     .replace(/^-|-$/g, '');
 }
 
-// Normaliza categorías (funciona tanto si es array como si es texto antiguo)
 const categorias = Array.isArray(entry.data.category)
   ? entry.data.category
   : entry.data.category
     ? [entry.data.category]
     : [];
 
-// Une las etiquetas fijas y las nuevas sin duplicados
 const tags = [...new Set([
   ...(entry.data.tags_fijas ?? []),
   ...(entry.data.tags ?? []),
 ])];
 
-// Detecta si es patrocinado o comunicado desde tus campos reales del CMS
-const esPatrocinado = categorias.includes('Patrocinados') || Boolean(entry.data.sponsorName);
+const esPatrocinado =
+  categorias.includes('Patrocinados') ||
+  Boolean(entry.data.sponsored) ||
+  Boolean(entry.data.sponsorName);
 const esComunicado = tags.includes('Comunicado');
 const fechaPublicacion = new Date(entry.data.pubDate);
+const fechaFormateadaChile = fechaPublicacion.toLocaleDateString('es-CL', {
+  timeZone: 'America/Santiago',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
 
 function fotoOptimizada(url: string | undefined, ancho: number) {
   if (!url || !url.includes('/upload/')) return url;
   return url.replace('/upload/', `/upload/f_auto,q_auto,w_${ancho},c_fill,g_auto,ar_16:9/`);
 }
 
+const articuloUrl = `https://violetachang.com/noticias/${slugFinal}/`;
+const imagenOg = entry.data.image
+  ? fotoOptimizada(entry.data.image, 1200)
+  : 'https://violetachang.com/logo.png';
+
 const newsSchema = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "NewsArticle",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": articuloUrl
+  },
   "headline": entry.data.title,
   "description": entry.data.description,
   ...(entry.data.image ? { "image": [fotoOptimizada(entry.data.image, 1200)] } : {}),
   "datePublished": fechaPublicacion.toISOString(),
+  "dateModified": fechaPublicacion.toISOString(),
   "author": [{ "@type": "Person", "name": entry.data.author }],
   "publisher": {
     "@type": "Organization",
-    "name": "Violeta Chang - Holding Le Merrer Chang SpA"
+    "name": "Violeta Chang - Holding Le Merrer Chang SpA",
+    "url": "https://violetachang.com"
   }
 });
 ---
-<BaseLayout title={`${entry.data.title} | Violeta Chang`} description={entry.data.description} schema={newsSchema}>
+<BaseLayout
+  title={`${entry.data.title} — Violeta Chang`}
+  description={entry.data.description}
+  schema={newsSchema}
+  image={imagenOg}
+  canonicalUrl={articuloUrl}
+  ogType="article"
+>
   <style>
     .article-wrapper { max-width: 1100px; margin: 30px auto; padding: 0 20px; display: grid; grid-template-columns: 2.2fr 1fr; gap: 35px; }
     @media (max-width: 850px) { .article-wrapper { grid-template-columns: 1fr; } }
@@ -99,7 +153,7 @@ const newsSchema = JSON.stringify({
       <h1 class="article-title">{entry.data.title}</h1>
       <p class="lead">{entry.data.description}</p>
       <div class="meta-box">
-        Por <strong>{entry.data.author}</strong> {entry.data.authorRole ? `(${entry.data.authorRole})` : ''} • Publicado el {fechaPublicacion.toLocaleDateString('es-CL')}
+        Por <strong>{entry.data.author}</strong> {entry.data.authorRole ? `(${entry.data.authorRole})` : ''} • Publicado el {fechaFormateadaChile}
       </div>
 
       {entry.data.image && (
