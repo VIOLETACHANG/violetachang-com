@@ -2,7 +2,7 @@
 title: "Humedal de Mantagua: proyecto reporta hidrocarburos y Salmonella "
 description: Piden fiscalización ambiental en el humedal ubicado en Quintero,
   Región de Valparaíso.
-pubDate: 2026-11-27T00:01:23.994Z
+pubDate: 2026-11-26T12:01:23.994Z
 category: Medioambiente
 author: Violeta Chang
 authorRole: Directora
