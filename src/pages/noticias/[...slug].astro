@@ -23,14 +23,36 @@ function slugifyTag(value: string): string {
     .replace(/^-|-$/g, '');
 }
 
-const tags = entry.data.tags ?? [];
+// Normaliza categorías (funciona tanto si es array como si es texto antiguo)
+const categorias = Array.isArray(entry.data.category)
+  ? entry.data.category
+  : entry.data.category
+    ? [entry.data.category]
+    : [];
+
+// Une las etiquetas fijas y las nuevas sin duplicados
+const tags = [...new Set([
+  ...(entry.data.tags_fijas ?? []),
+  ...(entry.data.tags ?? []),
+])];
+
+// Detecta si es patrocinado o comunicado desde tus campos reales del CMS
+const esPatrocinado = categorias.includes('Patrocinados') || Boolean(entry.data.sponsorName);
+const esComunicado = tags.includes('Comunicado');
+const fechaPublicacion = new Date(entry.data.pubDate);
+
+function fotoOptimizada(url: string | undefined, ancho: number) {
+  if (!url || !url.includes('/upload/')) return url;
+  return url.replace('/upload/', `/upload/f_auto,q_auto,w_${ancho},c_fill,g_auto,ar_16:9/`);
+}
 
 const newsSchema = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "NewsArticle",
   "headline": entry.data.title,
   "description": entry.data.description,
-  "datePublished": entry.data.pubDate.toISOString(),
+  ...(entry.data.image ? { "image": [fotoOptimizada(entry.data.image, 1200)] } : {}),
+  "datePublished": fechaPublicacion.toISOString(),
   "author": [{ "@type": "Person", "name": entry.data.author }],
   "publisher": {
     "@type": "Organization",
@@ -42,8 +64,9 @@ const newsSchema = JSON.stringify({
   <style>
     .article-wrapper { max-width: 1100px; margin: 30px auto; padding: 0 20px; display: grid; grid-template-columns: 2.2fr 1fr; gap: 35px; }
     @media (max-width: 850px) { .article-wrapper { grid-template-columns: 1fr; } }
-    .badge { display: inline-block; background: #4C1D95; color: #FFF; font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; margin-bottom: 12px; }
-    .badge-sponsored { background: #F59E0B; color: #000; margin-left: 8px; }
+    .badges-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .badge { display: inline-block; background: #4C1D95; color: #FFF; font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; }
+    .badge-sponsored { background: #F59E0B; color: #000; }
     h1.article-title { font-family: 'Merriweather', serif; font-size: 2.1rem; line-height: 1.25; color: #1E1B4B; margin-bottom: 12px; }
     .lead { font-size: 1.15rem; color: #334155; margin-bottom: 18px; font-weight: 500; }
     .meta-box { border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; padding: 10px 0; margin-bottom: 20px; font-size: 0.9rem; color: #475569; }
@@ -61,18 +84,35 @@ const newsSchema = JSON.stringify({
 
   <div class="article-wrapper">
     <article>
-      <span class="badge">{entry.data.category}</span>
-      {entry.data.sponsored && <span class="badge badge-sponsored">Contenido Patrocinado • {entry.data.sponsorName}</span>}
-      {entry.data.es_comunicado && <span class="badge">Comunicado de Prensa</span>}
+      <div class="badges-row">
+        {categorias.filter((cat) => cat !== 'Patrocinados').map((cat) => (
+          <span class="badge">{cat}</span>
+        ))}
+        {esPatrocinado && (
+          <span class="badge badge-sponsored">
+            Contenido Patrocinado {entry.data.sponsorName ? `• ${entry.data.sponsorName}` : ''}
+          </span>
+        )}
+        {esComunicado && <span class="badge">Comunicado de Prensa</span>}
+      </div>
+
       <h1 class="article-title">{entry.data.title}</h1>
       <p class="lead">{entry.data.description}</p>
       <div class="meta-box">
-        Por <strong>{entry.data.author}</strong> {entry.data.authorRole ? `(${entry.data.authorRole})` : ''} • Publicado el {entry.data.pubDate.toLocaleDateString('es-CL')}
+        Por <strong>{entry.data.author}</strong> {entry.data.authorRole ? `(${entry.data.authorRole})` : ''} • Publicado el {fechaPublicacion.toLocaleDateString('es-CL')}
       </div>
 
       {entry.data.image && (
         <div>
-          <img src={entry.data.image} alt={entry.data.title} class="main-img" />
+          <img
+            src={fotoOptimizada(entry.data.image, 1200)}
+            srcset={`${fotoOptimizada(entry.data.image, 600)} 600w, ${fotoOptimizada(entry.data.image, 1200)} 1200w`}
+            sizes="(max-width: 850px) 100vw, 700px"
+            alt={entry.data.title}
+            class="main-img"
+            loading="eager"
+            fetchpriority="high"
+          />
           {entry.data.photoCredit && <div class="photo-credit">{entry.data.photoCredit}</div>}
         </div>
       )}
@@ -92,7 +132,7 @@ const newsSchema = JSON.stringify({
 
       {entry.data.videoUrl && (
         <div style="margin-top:25px; padding:15px; background:#F8FAFC; border-radius:8px;">
-          <strong>Video relacionado:</strong> <a href={entry.data.videoUrl} target="_blank" class="seo-link">Ver transmisión / video completo aquí</a>
+          <strong>Video relacionado:</strong> <a href={entry.data.videoUrl} target="_blank" rel="noopener noreferrer" class="seo-link">Ver transmisión / video completo aquí</a>
         </div>
       )}
     </article>
