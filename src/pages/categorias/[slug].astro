@@ -1,0 +1,101 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const MAIN_MENU_CATEGORIES = [
+  'Política',
+  'Judicial',
+  'Economía',
+  'Medioambiente',
+  'Deportes',
+  'Cultura',
+  'Crónica',
+  'Opinión',
+  'Sociedad',
+  'Ciencia y Tecnología',
+  'Patrocinados',
+];
+
+const HISTORIC_CATEGORIES = [
+  'Chile',
+  'Actualidad',
+  'Cultura y Eventos',
+  'Podcast & Multimedia',
+  'Educación',
+  'Internacional',
+];
+
+const ALL_CATEGORIES = [...MAIN_MENU_CATEGORIES, ...HISTORIC_CATEGORIES];
+
+const CATEGORY_ARCHIVE_ALIASES: Record<string, string[]> = {
+  Cultura: ['Cultura y Eventos'],
+  Crónica: ['Actualidad'],
+};
+
+function slugifyTaxonomy(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' y ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+export async function getStaticPaths() {
+  return ALL_CATEGORIES.map((category) => ({
+    params: { slug: slugifyTaxonomy(category) },
+    props: { category },
+  }));
+}
+
+const { category } = Astro.props;
+const now = new Date();
+const allNews = await getCollection('noticias');
+
+const news = allNews
+  .filter((item) => item.data.pubDate <= now)
+  .filter((item) => {
+    const cat = item.data.category;
+    if (cat === category) return true;
+    if (CATEGORY_ARCHIVE_ALIASES[category]?.includes(cat)) return true;
+    if (category === 'Patrocinados' && (item.data as any).sponsored === true) return true;
+    return false;
+  })
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+---
+
+<BaseLayout
+  title={`${category} — Violeta Chang`}
+  description={`Noticias de ${category} en Violeta Chang. Veritas Ante Omnia.`}
+>
+  <main style="max-width: 1200px; margin: 0 auto; padding: 30px 20px;">
+    <h1 style="font-family: Merriweather, serif; color: #4C1D95; font-size: 2rem; margin-bottom: 6px;">{category}</h1>
+    <p style="color: #64748B; margin-bottom: 25px;">
+      {news.length} {news.length === 1 ? 'noticia' : 'noticias'} en esta sección
+    </p>
+
+    {news.length === 0 ? (
+      <p>Pronto publicaremos noticias en esta sección.</p>
+    ) : (
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
+        {news.map((item) => (
+          <a href={`/noticias/${item.slug}/`} style="text-decoration: none; color: inherit; border: 1px solid #E2E8F0; border-radius: 10px; overflow: hidden; display: block;">
+            {item.data.image && (
+              <img src={item.data.image} alt={item.data.title} style="width: 100%; height: 180px; object-fit: cover; display: block;" />
+            )}
+            <div style="padding: 14px;">
+              <div style="font-size: 0.8rem; color: #15803D; font-weight: 700; text-transform: uppercase;">{item.data.category}</div>
+              <h2 style="font-size: 1.05rem; line-height: 1.4; margin: 6px 0;">{item.data.title}</h2>
+              <div style="font-size: 0.85rem; color: #64748B;">
+                {item.data.pubDate.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })}
+              </div>
+            </div>
+          </a>
+        ))}
+      </div>
+    )}
+
+    <p style="margin-top: 30px;"><a href="/" style="color: #15803D; font-weight: 700;">← Volver a Portada</a></p>
+  </main>
+</BaseLayout>
