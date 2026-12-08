@@ -4,11 +4,38 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 const ahora = new Date();
 const todasLasNoticias = await getCollection('noticias', ({ data }) => {
-  return data.pubDate <= ahora;
+  return new Date(data.pubDate) <= ahora;
 });
-const noticias = todasLasNoticias.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-const principal = noticias[0];
-const secundarias = noticias.slice(1);
+
+const noticias = todasLasNoticias.sort(
+  (a, b) => new Date(b.data.pubDate).valueOf() - new Date(a.data.pubDate).valueOf()
+);
+
+// Prioriza la noticia más reciente marcada como "titular_principal"; si no hay ninguna, usa la última publicada
+const principal = noticias.find((n) => n.data.titular_principal) ?? noticias[0];
+const secundarias = principal ? noticias.filter((n) => n.id !== principal.id) : [];
+
+function obtenerSlug(item: (typeof noticias)[number]): string {
+  const personalizado = item.data.slug_personalizado?.trim();
+  return personalizado || item.slug;
+}
+
+function obtenerCategorias(item: (typeof noticias)[number]): string[] {
+  const raw = item.data.category;
+  const lista = Array.isArray(raw) ? raw : raw ? [raw] : [];
+  return lista.filter((cat) => cat !== 'Patrocinados');
+}
+
+function esPatrocinado(item: (typeof noticias)[number]): boolean {
+  const raw = item.data.category;
+  const lista = Array.isArray(raw) ? raw : raw ? [raw] : [];
+  return lista.includes('Patrocinados') || Boolean(item.data.sponsored) || Boolean(item.data.sponsorName);
+}
+
+function fotoOptimizada(url: string | undefined, ancho: number) {
+  if (!url || !url.includes('/upload/')) return url;
+  return url.replace('/upload/', `/upload/f_auto,q_auto,w_${ancho},c_fill,g_auto,ar_16:9/`);
+}
 ---
 <BaseLayout title="Violeta Chang | Veritas Ante Omnia — Portal de Noticias">
   <style>
@@ -17,8 +44,9 @@ const secundarias = noticias.slice(1);
     .hero-news { background: #F8FAFC; border-radius: 12px; overflow: hidden; border: 1px solid #E2E8F0; margin-bottom: 25px; }
     .hero-news img { width: 100%; max-height: 420px; object-fit: cover; }
     .hero-content { padding: 24px; }
-    .badge { display: inline-block; background: #4C1D95; color: #FFF; font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; margin-bottom: 10px; }
-    .badge-sponsored { background: #F59E0B; color: #000; margin-left: 6px; }
+    .badges-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .badge { display: inline-block; background: #4C1D95; color: #FFF; font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; }
+    .badge-sponsored { background: #F59E0B; color: #000; }
     .hero-content h2 a { font-family: 'Merriweather', serif; font-size: 1.85rem; color: #1E1B4B; text-decoration: none; }
     .hero-content h2 a:hover { color: #36005B; }
     .meta { font-size: 0.85rem; color: #475569; margin: 10px 0; }
@@ -35,20 +63,33 @@ const secundarias = noticias.slice(1);
     .btn-wa { display: block; background: #01FB01; color: #052E16; font-weight: 800; padding: 10px 16px; border-radius: 8px; text-decoration: none; margin-top: 10px; text-align: center; }
     .mediakit-section { max-width: 1200px; margin: 40px auto; padding: 30px 20px; background: #F5F3FF; border-radius: 12px; border: 1px solid #DDD6FE; }
     .mediakit-section h2 { color: #4C1D95; font-family: 'Merriweather', serif; margin-bottom: 10px; }
-    .tarifas-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-top: 18px; }
-    .tarifa-card { background: #FFF; padding: 20px; border-radius: 10px; border-top: 4px solid #01FB01; }
+    .tarifas-grid { max-width: 1200px; margin: 0 auto 40px; padding: 0 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    @media (max-width: 768px) { .tarifas-grid { grid-template-columns: 1fr; } }
+    .tarifa-card { background: #FFF; padding: 20px; border-radius: 10px; border: 1px solid #E2E8F0; border-top: 4px solid #01FB01; }
   </style>
 
   <main class="container">
     <section>
       {principal && (
         <article class="hero-news">
-          {principal.data.image && <img src={principal.data.image} alt={principal.data.title} />}
+          {principal.data.image && (
+            <img src={fotoOptimizada(principal.data.image, 1200)} alt={principal.data.title} />
+          )}
           <div class="hero-content">
-            <span class="badge">{principal.data.category}</span>
-            {principal.data.sponsored && <span class="badge badge-sponsored">Contenido Patrocinado • {principal.data.sponsorName}</span>}
-            <h2><a href={`/noticias/${principal.slug}`}>{principal.data.title}</a></h2>
-            <div class="meta">Por <strong>{principal.data.author}</strong> {principal.data.authorRole ? `(${principal.data.authorRole})` : ''} • {principal.data.pubDate.toLocaleDateString('es-CL')}</div>
+            <div class="badges-row">
+              {obtenerCategorias(principal).map((cat) => (
+                <span class="badge">{cat}</span>
+              ))}
+              {esPatrocinado(principal) && (
+                <span class="badge badge-sponsored">
+                  Contenido Patrocinado {principal.data.sponsorName ? `• ${principal.data.sponsorName}` : ''}
+                </span>
+              )}
+            </div>
+            <h2><a href={`/noticias/${obtenerSlug(principal)}`}>{principal.data.title}</a></h2>
+            <div class="meta">
+              Por <strong>{principal.data.author}</strong> {principal.data.authorRole ? `(${principal.data.authorRole})` : ''} • {new Date(principal.data.pubDate).toLocaleDateString('es-CL')}
+            </div>
             <p>{principal.data.description}</p>
           </div>
         </article>
@@ -57,11 +98,19 @@ const secundarias = noticias.slice(1);
       <div class="news-grid">
         {secundarias.map((item) => (
           <article class="card">
-            {item.data.image && <img src={item.data.image} alt={item.data.title} />}
-            <span class="badge">{item.data.category}</span>
-            {item.data.sponsored && <span class="badge badge-sponsored">Patrocinado</span>}
-            <h3><a href={`/noticias/${item.slug}`}>{item.data.title}</a></h3>
-            <div class="meta">Por <strong>{item.data.author}</strong> • {item.data.pubDate.toLocaleDateString('es-CL')}</div>
+            {item.data.image && (
+              <img src={fotoOptimizada(item.data.image, 600)} alt={item.data.title} loading="lazy" />
+            )}
+            <div class="badges-row">
+              {obtenerCategorias(item).map((cat) => (
+                <span class="badge">{cat}</span>
+              ))}
+              {esPatrocinado(item) && <span class="badge badge-sponsored">Patrocinado</span>}
+            </div>
+            <h3><a href={`/noticias/${obtenerSlug(item)}`}>{item.data.title}</a></h3>
+            <div class="meta">
+              Por <strong>{item.data.author}</strong> • {new Date(item.data.pubDate).toLocaleDateString('es-CL')}
+            </div>
             <p style="font-size:0.92rem;">{item.data.description}</p>
           </article>
         ))}
@@ -72,22 +121,21 @@ const secundarias = noticias.slice(1);
       <div class="widget" id="podcast">
         <h4>Podcast &amp; Multimedia</h4>
         <p style="font-size:0.9rem; margin-bottom:10px;">Sigue nuestros titulares en YouTube y cápsulas en TikTok:</p>
-        <a href="‎https://whatsapp.com/channel/0029VbE2b9c3QxRujnWkir04" class="btn-wa" target="_blank">Sigue el Canal de WhatsApp del Medio</a>
+        <a href="https://whatsapp.com/channel/0029VbE2b9c3QxRujnWkir04" class="btn-wa" target="_blank" rel="noopener noreferrer">Sigue el Canal de WhatsApp del Medio</a>
       </div>
 
       <div class="widget">
         <h4>Auspiciadores</h4>
         <div class="ad-box">
-          <a href="https://www.tiktok.com/@hmb_spa" target="_blank">
-  <img src="/banner-hmb.jpg" alt="HMB SPA - BSL SPA" width="300" height="250" style="border-radius: 12px;" />
-</a>
-          
+          <a href="https://www.tiktok.com/@hmb_spa" target="_blank" rel="noopener noreferrer">
+            <img src="/banner-hmb.jpg" alt="HMB SPA - BSL SPA" width="300" height="250" style="border-radius: 12px;" />
+          </a>
         </div>
-<div class="ad-box" style="margin-top:16px;">
-  <a href="LINK-GAME-CENTER" target="_blank">
-  <img src="/banner-gamecenter.jpg" alt="Game Center" width="300" height="250" style="border-radius: 12px;" />
-  </a>
-</div>
+        <div class="ad-box" style="margin-top:16px;">
+          <a href="LINK-GAME-CENTER" target="_blank" rel="noopener noreferrer">
+            <img src="/banner-gamecenter.jpg" alt="Game Center" width="300" height="250" style="border-radius: 12px;" />
+          </a>
+        </div>
       </div>
 
       <div class="widget">
@@ -100,31 +148,30 @@ const secundarias = noticias.slice(1);
       </div>
     </aside>
   </main>
-<style>
-@media (max-width: 768px){
-  .tarifas-grid{ grid-template-columns: 1fr !important; }
-}
-</style>
-<div class="tarifas-grid" style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:20px; width:100%;">
-<div class="tarifa-card">
-  <h3>Cava Médica</h3>
-  <a href="LINK-CAVA-MEDICA" target="_blank">
-  <img src="/banner.cavamedica.jpg" alt="Cava Médica" width="300" height="250" style="border-radius: 12px; margin-top: 12px;" />
-  </a>
-  <p>Cava Médica nos acompaña en cada crónica de Rengo.</p>
-</div>
-      <div class="tarifa-card">
-        <h3>Electrónica ACIL S.A.</h3>
-        <a href="https://www.electronicaacil.cl" target="_blank">
-  <img src="/banner-acil.jpg" alt="ACIL" width="300" height="250" style="border-radius: 12px; margin-top: 12px;" />
-</a>
-        <p>Electrónica ACIL, aliado estratégico en comunicaciones.</p>
-      </div>
-      <div class="tarifa-card">
-        <div class="tarifa-card">
-  <h3>Mundo Lamar</h3>
-  <a href="LINK-MUNDO-LAMAR" target="_blank">
-  <img src="/banner-mundolamar.jpg" alt="Mundo Lamar" width="300" height="250" style="border-radius: 12px; margin-top: 12px;" />
-  </a>
-  <p>Mundo Lamar, parte de nuestra comunidad.</p>
-</div>
+
+  <div class="tarifas-grid">
+    <div class="tarifa-card">
+      <h3>Cava Médica</h3>
+      <a href="LINK-CAVA-MEDICA" target="_blank" rel="noopener noreferrer">
+        <img src="/banner.cavamedica.jpg" alt="Cava Médica" width="300" height="250" style="border-radius: 12px; margin-top: 12px;" />
+      </a>
+      <p>Cava Médica nos acompaña en cada crónica de Rengo.</p>
+    </div>
+
+    <div class="tarifa-card">
+      <h3>Electrónica ACIL S.A.</h3>
+      <a href="https://www.electronicaacil.cl" target="_blank" rel="noopener noreferrer">
+        <img src="/banner-acil.jpg" alt="ACIL" width="300" height="250" style="border-radius: 12px; margin-top: 12px;" />
+      </a>
+      <p>Electrónica ACIL, aliado estratégico en comunicaciones.</p>
+    </div>
+
+    <div class="tarifa-card">
+      <h3>Mundo Lamar</h3>
+      <a href="LINK-MUNDO-LAMAR" target="_blank" rel="noopener noreferrer">
+        <img src="/banner-mundolamar.jpg" alt="Mundo Lamar" width="300" height="250" style="border-radius: 12px; margin-top: 12px;" />
+      </a>
+      <p>Mundo Lamar, parte de nuestra comunidad.</p>
+    </div>
+  </div>
+</BaseLayout>
