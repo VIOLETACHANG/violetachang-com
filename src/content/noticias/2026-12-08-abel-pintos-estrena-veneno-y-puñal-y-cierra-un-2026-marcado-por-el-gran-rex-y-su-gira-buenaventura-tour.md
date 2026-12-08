@@ -12,7 +12,7 @@ authorRole: Directora
 tags_fijas:
   - Música
 image: https://res.cloudinary.com/b436ebkd/image/upload/v1796768837/unnamed.png
-photoCredit: "Foto: Archivo Violeta Chang"
+photoCredit: "Foto: SONY MUSIC"
 titular_principal: false
 ---
 **El músico argentino Abel Pintos presentó "Veneno y Puñal", su nuevo sencillo y videoclip oficial, ya disponible en las principales plataformas de streaming y video digital. La canción aborda la tensión emocional de quienes saben que un vínculo lastima, pero atraviesan dudas, recaídas simbólicas y el deseo de pedir "una noche más" antes de lograr cortar por lo sano.**
