@@ -15,13 +15,21 @@ function slugifyTag(value: string): string {
 export async function getStaticPaths() {
   const allNews = await getCollection('noticias');
   const tagMap = new Map<string, string>();
+
   for (const item of allNews) {
-    const tags = item.data.tags ?? [];
-    for (const tag of tags) {
+    const todasLasEtiquetas = [
+      ...(item.data.tags_fijas ?? []),
+      ...(item.data.tags ?? []),
+    ];
+
+    for (const tag of todasLasEtiquetas) {
       const slug = slugifyTag(tag);
-      if (!tagMap.has(slug)) tagMap.set(slug, tag);
+      if (slug && !tagMap.has(slug)) {
+        tagMap.set(slug, tag);
+      }
     }
   }
+
   return [...tagMap.entries()].map(([slug, tag]) => ({
     params: { tag: slug },
     props: { tag },
@@ -31,13 +39,32 @@ export async function getStaticPaths() {
 const { tag } = Astro.props;
 const now = new Date();
 const allNews = await getCollection('noticias');
+
 const news = allNews
-  .filter((item) => item.data.pubDate <= now)
+  .filter((item) => new Date(item.data.pubDate) <= now)
   .filter((item) => {
-    const tags = item.data.tags ?? [];
-    return tags.some((t) => slugifyTag(t) === slugifyTag(tag));
+    const todasLasEtiquetas = [
+      ...(item.data.tags_fijas ?? []),
+      ...(item.data.tags ?? []),
+    ];
+    return todasLasEtiquetas.some((t) => slugifyTag(t) === slugifyTag(tag));
   })
-  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+  .sort((a, b) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime());
+
+function obtenerSlug(item: (typeof news)[number]): string {
+  const personalizado = item.data.slug_personalizado?.trim();
+  return personalizado || item.slug;
+}
+
+function formatearCategorias(raw: string[] | string | undefined): string {
+  const lista = Array.isArray(raw) ? raw : raw ? [raw] : [];
+  return lista.filter((cat) => cat !== 'Patrocinados').join(' • ');
+}
+
+function fotoOptimizada(url: string | undefined, ancho: number) {
+  if (!url || !url.includes('/upload/')) return url;
+  return url.replace('/upload/', `/upload/f_auto,q_auto,w_${ancho},c_fill,g_auto,ar_16:9/`);
+}
 ---
 
 <BaseLayout title={`Etiqueta: ${tag} — Violeta Chang`} description={`Noticias con la etiqueta ${tag} en Violeta Chang.`}>
@@ -49,12 +76,23 @@ const news = allNews
     ) : (
       <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
         {news.map((item) => (
-          <a href={`/noticias/${item.slug}/`} style="text-decoration: none; color: inherit; border: 1px solid #E2E8F0; border-radius: 10px; overflow: hidden; display: block;">
-            {item.data.image && <img src={item.data.image} alt={item.data.title} style="width: 100%; height: 180px; object-fit: cover; display: block;" />}
+          <a href={`/noticias/${obtenerSlug(item)}/`} style="text-decoration: none; color: inherit; border: 1px solid #E2E8F0; border-radius: 10px; overflow: hidden; display: block;">
+            {item.data.image && (
+              <img
+                src={fotoOptimizada(item.data.image, 600)}
+                alt={item.data.title}
+                loading="lazy"
+                style="width: 100%; height: 180px; object-fit: cover; display: block;"
+              />
+            )}
             <div style="padding: 14px;">
-              <div style="font-size: 0.8rem; color: #15803D; font-weight: 700; text-transform: uppercase;">{item.data.category}</div>
+              <div style="font-size: 0.8rem; color: #15803D; font-weight: 700; text-transform: uppercase;">
+                {formatearCategorias(item.data.category)}
+              </div>
               <h2 style="font-size: 1.05rem; line-height: 1.4; margin: 6px 0;">{item.data.title}</h2>
-              <div style="font-size: 0.85rem; color: #64748B;">{item.data.pubDate.toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })}</div>
+              <div style="font-size: 0.85rem; color: #64748B;">
+                {new Date(item.data.pubDate).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })}
+              </div>
             </div>
           </a>
         ))}
