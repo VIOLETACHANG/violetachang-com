@@ -13,6 +13,16 @@ function slugifyTag(value: string): string {
 }
 
 export async function getStaticPaths() {
+  function slugifyTagInner(value: string): string {
+    return value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/&/g, ' y ')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+  }
+
   const allNews = await getCollection('noticias');
   const tagMap = new Map<string, string>();
 
@@ -23,7 +33,7 @@ export async function getStaticPaths() {
     ];
 
     for (const tag of todasLasEtiquetas) {
-      const slug = slugifyTag(tag);
+      const slug = slugifyTagInner(tag);
       if (slug && !tagMap.has(slug)) {
         tagMap.set(slug, tag);
       }
