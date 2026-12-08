@@ -6,17 +6,22 @@ const noticias = defineCollection({
     title: z.string(),
     description: z.string(),
     pubDate: z.coerce.date(),
-    category: z.string(),
-    author: z.string().default('Violeta Chang B.'),
+    // Acepta lista de categorías (CMS nuevo) o texto único (notas antiguas)
+    category: z.union([z.array(z.string()), z.string()]).optional().default([]),
+    slug_personalizado: z.string().optional(),
+    author: z.string().default('Violeta Chang'),
     authorRole: z.string().optional(),
+    // Etiquetas predefinidas del selector del CMS
+    tags_fijas: z.array(z.string()).optional().default([]),
+    // Etiquetas libres agregadas manualmente
+    tags: z.array(z.string()).optional().default([]),
     image: z.string().optional(),
     photoCredit: z.string().optional(),
     videoUrl: z.string().optional(),
-    sponsored: z.boolean().default(false),
+    titular_principal: z.boolean().optional().default(false),
+    // Se mantienen por compatibilidad con notas anteriores
+    sponsored: z.boolean().optional().default(false),
     sponsorName: z.string().optional(),
-    // ETIQUETAS - opcional, nunca obligatorio, máximo 5
-    // Si no pones ninguna, la noticia se publica igual, no se bloquea
-    tags: z.array(z.string()).max(5).optional().default([]),
   }),
 });
 
