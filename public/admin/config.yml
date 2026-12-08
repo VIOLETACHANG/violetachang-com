@@ -42,7 +42,6 @@ collections:
           - "Educación"
           - "Reportajes"
           - "Utilidad Pública"
-      - { label: "Slug personalizado (opcional)", name: "slug_personalizado", widget: "string", required: false }
       - { label: "Autor / Periodista", name: "author", widget: "string", default: "Violeta Chang" }
       - { label: "Cargo del Autor", name: "authorRole", widget: "string", default: "Directora", required: false }
       - label: "Etiquetas para pinchar (elige varias)"
