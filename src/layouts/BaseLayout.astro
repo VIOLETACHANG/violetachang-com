@@ -10,6 +10,31 @@ const {
   description = "Violeta Chang — Veritas Ante Omnia. Medio de comunicación multiplataforma hecho desde Chile al servicio de la libertad de prensa y la libertad de expresión. Holding Le Merrer Chang SpA.",
   schema
 } = Astro.props;
+
+// Categorías de la barra superior - directo acá, sin carpetas extra
+const MAIN_MENU_CATEGORIES = [
+  'Política',
+  'Judicial',
+  'Economía',
+  'Medioambiente',
+  'Deportes',
+  'Cultura',
+  'Crónica',
+  'Opinión',
+  'Sociedad',
+  'Ciencia y Tecnología',
+  'Patrocinados',
+];
+
+function slugifyTaxonomy(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' y ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
 ---
 <!DOCTYPE html>
 <html lang="es">
@@ -28,8 +53,8 @@ const {
       --bg-soft: #F8FAFC;
       --text-ink: #1E1B4B;
       --purple-dark: #4C1D95;
+      --purple-mid: #6D28D9;
       --green-wa: #C9A227;
-      --green-dark: #6D28D9;
       --green-dark: #15803D;
       --border-light: #E2E8F0;
     }
@@ -40,7 +65,6 @@ const {
       font-family: 'Inter', sans-serif;
       line-height: 1.7;
     }
-    /* Enlaces SEO internos y externos resaltados en verde */
     .article-body a, .seo-link {
       color: var(--green-dark);
       font-weight: 700;
@@ -105,14 +129,15 @@ const {
       min-width: 300px;
     }
 
-    nav {
+    /* BARRA PRINCIPAL - 11 categorías */
+    .primary-nav {
       background: var(--bg-soft);
       border-bottom: 1px solid var(--border-light);
       position: sticky;
       top: 0;
       z-index: 100;
     }
-    nav ul {
+    .primary-nav__list {
       max-width: 1200px;
       margin: 0 auto;
       list-style: none;
@@ -120,16 +145,55 @@ const {
       flex-wrap: wrap;
       padding: 0 20px;
     }
-    nav ul li a {
+    .primary-nav__list li a {
       display: block;
-      padding: 12px 16px;
+      padding: 12px 14px;
       text-decoration: none;
       color: var(--text-ink);
       font-weight: 700;
       font-size: 0.92rem;
     }
-    nav ul li a:hover { color: var(--purple-mid); border-bottom: 3px solid var(--green-wa); }
-    nav ul li a.nav-ads { color: var(--purple-dark); background: #EDE9FE; }
+    .primary-nav__list li a:hover { color: var(--purple-mid); border-bottom: 3px solid var(--green-wa); }
+
+    /* FRANJA SECUNDARIA - Explora también */
+    .secondary-nav {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .secondary-nav__inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 8px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .secondary-nav__label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--purple-dark);
+    }
+    .secondary-nav__list {
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .secondary-nav__list li a {
+      display: block;
+      padding: 6px 12px;
+      text-decoration: none;
+      color: var(--text-ink);
+      font-weight: 600;
+      font-size: 0.88rem;
+      background: var(--bg-soft);
+      border-radius: 20px;
+    }
+    .secondary-nav__list li a:hover { background: #EDE9FE; color: var(--purple-dark); }
+    .secondary-nav__list li a.nav-ads { color: var(--purple-dark); background: #EDE9FE; }
 
     footer {
       background: var(--purple-dark);
@@ -167,7 +231,7 @@ const {
     Medio de comunicación • Santiago, Chile • <span id="fecha-hoy"></span></div>
     <span>
 
-      <a href="https://violetachang.cl" ... style="background-color: #A67C00; color: #1A1A2E;">Ir a Edición Chile (.cl) ←</a>
+      <a href="https://violetachang.cl" style="background-color: #A67C00; color: #1A1A2E;">Ir a Edición Chile (.cl) ←</a>
     </div>
   </div>
 
@@ -185,17 +249,25 @@ const {
     </div>
   </header>
 
-  <nav>
-    <ul>
-      <li><a href="/">Portada</a></li>
-      <li><a href="/#chile">Chile</a></li>
-      <li><a href="/#actualidad">Actualidad</a></li>
-      <li><a href="/#cultura">Cultura y Eventos</a></li>
-      <li><a href="/#deportes">Deportes</a></li>
-      <li><a href="/#podcast">Podcast &amp; Multimedia</a></li>
-      <li><a href="/#opinion">Opinión</a></li>
-      <li><a href="/#publicidad" class="nav-ads">Publicidad / Tarifas</a></li>
+  <nav class="primary-nav" aria-label="Navegación principal">
+    <ul class="primary-nav__list">
+      {MAIN_MENU_CATEGORIES.map((category) => (
+        <li><a href={`/categorias/${slugifyTaxonomy(category)}/`}>{category}</a></li>
+      ))}
     </ul>
+  </nav>
+
+  <nav class="secondary-nav" aria-label="Más secciones y accesos">
+    <div class="secondary-nav__inner">
+      <span class="secondary-nav__label">Explora también</span>
+      <ul class="secondary-nav__list">
+        <li><a href="/">Portada</a></li>
+        <li><a href={`/categorias/${slugifyTaxonomy('Chile')}/`}>Chile</a></li>
+        <li><a href={`/categorias/${slugifyTaxonomy('Actualidad')}/`}>Actualidad</a></li>
+        <li><a href="/#podcast">Podcast &amp; Multimedia</a></li>
+        <li><a href="/#publicidad" class="nav-ads">Publicidad / Tarifas</a></li>
+      </ul>
+    </div>
   </nav>
 
   <slot />
@@ -262,10 +334,5 @@ const {
     el.textContent = new Date().toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
   }
 </script>
-</body>
-</html>
-    const el = document.getElementById('fecha-hoy');
-    if (el) el.textContent = new Date().toLocaleDateString('es-CL', opciones);
-  </script>
 </body>
 </html>
