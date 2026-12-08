@@ -13,7 +13,7 @@ media_library:
 locale: "es"
 
 collections:
-  - name: "noticias"
+      - name: "noticias"
     label: "Noticias y Artículos"
     folder: "src/content/noticias"
     create: true
