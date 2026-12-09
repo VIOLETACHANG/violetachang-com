@@ -5,9 +5,12 @@ description: "El Ministerio de Justicia pidió revisar una solicitud individual
   Diputados opositores llamaron a aprobar la acusación; el Presidente Kast pidió
   rechazarla. La Cámara votará este lunes. "
 pubDate: 2026-11-29T13:31:41.736Z
-category: Crónica
+category:
+  - Judicial
 author: Violeta Chang
 authorRole: ""
+tags_fijas:
+  - Gobierno
 image: https://res.cloudinary.com/b436ebkd/image/upload/v1795958668/Diputados_collage.png
 photoCredit: "Foto: Prensa Diputados"
 titular_principal: true
