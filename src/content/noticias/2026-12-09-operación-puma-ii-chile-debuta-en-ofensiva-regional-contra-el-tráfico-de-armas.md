@@ -12,6 +12,10 @@ author: Violeta Chang
 authorRole: ""
 tags_fijas:
   - Internacional
+  - Crimen Organizado
+  - Policial
+  - Fiacalía
+  - PDI
 tags:
   - Policial
   - ""
