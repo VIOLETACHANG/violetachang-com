@@ -1,14 +1,13 @@
 ---
-title: 'Convocatoria: Red de Residencias Artísticas "Al Otro Lado" abre procesos
-  y conecta cinco territorios de Chile'
+title: Red de Residencias Artísticas "Al Otro Lado" conecta cinco territorios de Chile
 description: "La Red conecta distintas zonas a través de la investigación y
-  creación contemporánea: En diciembre habrá dos aperturas de proceso y los
-  artistas residentes conversarán con el público."
+  creación contemporánea: En diciembre habrá los artistas residentes conversarán
+  con el público."
 pubDate: 2026-12-02T11:45:09.466Z
 category:
   - Utilidad Pública
   - Cultura
-slug_personalizado: "convocatoria-red-de-residencias-artísticas-al-otro-lado-abre-procesos "
+slug_personalizado: red-de-residencias-artísticas-al-otro-lado-conecta-cinco-territorios-de-chile
 author: Soledad Hernández
 authorRole: ""
 tags_fijas:
@@ -24,7 +23,7 @@ sponsorName: Ministerio de las Culturas
 ---
 **La Red de Residencias Artísticas «Al Otro Lado» reúne artistas visuales y de nuevos medios a través de investigaciones interdisciplinarias en espacios culturales ubicados en Antofagasta, Valparaíso, Valdivia, Chiloé y Tierra del Fuego, promoviendo procesos de creación situados y el intercambio con comunidades y ecosistemas locales. Este [proyecto es financiado por el Programa de Fomento y Desarrollo de Ecosistemas Creativos del Ministerio de las Culturas, las Artes y el Patrimonio, convocatoria 2025](https://www.cultura.gob.cl/convocatorias/ministerio-de-las-culturas-anuncia-convocatoria-2025-para-la-creacion-y-fortalecimiento-de-redes-de-gestion-en-el-ecosistema-creativo/).**
 
-La Red de Residencias Artísticas «Al Otro Lado» es una organización sin fines de lucro que promueve el trabajo colaborativo entre residencias artísticas de distintas geografías para impulsar experiencias de creación, reconociendo la diversidad de territorios y formas de hacer que existen en Chile. Está integrada por [Bienal SACO](https://bienalsaco.com/) (ISLA Instituto Superior Latinoamericano de Arte, Antofagasta), 
+[La Red de Residencias Artísticas Al Otro Lado,](https://www.instagram.com/alotrolado.cl/) es una organización sin fines de lucro que promueve el trabajo colaborativo entre residencias artísticas de distintas geografías para impulsar experiencias de creación, reconociendo la diversidad de territorios y formas de hacer que existen en Chile. Está integrada por [Bienal SACO](https://bienalsaco.com/) (ISLA Instituto Superior Latinoamericano de Arte, Antofagasta), 
 
 Tsonami Arte Sonoro - B.A.S.E Valparaíso, Festival Internacional de Fotografía de Valparaíso - Casa Espacio Buenos Aires, Museo de Arte Moderno de Chiloé (MAM), Laboratorio de Biomateriales de Valdivia (Labva) y Casa-Museo Alberto Baeriswyl (CAB Patagonia) en Tierra del Fuego.
 
