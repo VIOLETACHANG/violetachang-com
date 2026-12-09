@@ -134,6 +134,11 @@ collections:
           - "Reino Unido"
           - "China"
           - "Japón"
+          - "Crimen Organizado"
+          - "Policial"
+          - "Fiacalía"
+          - "PDI"
+          - "Carabineros de Chile"
       - { label: "Etiquetas nuevas a tu gusto", name: "tags", widget: "list", required: false }
       - { label: "Fotografía Principal (Cloudinary)", name: "image", widget: "image", required: false }
       - { label: "Crédito de la Fotografía", name: "photoCredit", widget: "string", default: "Foto: Archivo Violeta Chang", required: false }
