@@ -4,7 +4,7 @@ title: "Operación Puma II: Chile debuta en ofensiva regional contra el tráfico
 description: "2.056 decomisos, 53 menores detenidos y un despliegue
   interagencial liderado por la Fiscalía Supraterritorial junto a ocho países de
   Latinoamérica y agencias de EE. UU. "
-pubDate: 2026-12-09T17:08:53.046Z
+pubDate: 2026-12-09T17:15:53.046Z
 category:
   - Crónica
 slug_personalizado: operación-puma-ii-chile-debuta-en-ofensiva-regional-contra-el-tráfico-de-armas
@@ -18,7 +18,6 @@ tags_fijas:
   - PDI
 tags:
   - Policial
-  - ""
 image: https://res.cloudinary.com/b436ebkd/image/upload/v1796835778/WhatsApp_Image_2026-12-09_at_14.01.23.jpg
 photoCredit: "Foto: Violeta Chang"
 titular_principal: true
