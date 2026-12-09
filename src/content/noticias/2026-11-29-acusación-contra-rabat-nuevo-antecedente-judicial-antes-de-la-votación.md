@@ -7,6 +7,8 @@ description: "El Ministerio de Justicia pidió revisar una solicitud individual
 pubDate: 2026-11-29T13:31:41.736Z
 category:
   - Judicial
+  - Crónica
+  - Política
 author: Violeta Chang
 authorRole: ""
 tags_fijas:
