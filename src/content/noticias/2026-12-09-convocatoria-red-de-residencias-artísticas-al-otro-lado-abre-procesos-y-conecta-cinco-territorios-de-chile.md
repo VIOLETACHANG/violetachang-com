@@ -19,7 +19,7 @@ tags_fijas:
 image: https://res.cloudinary.com/b436ebkd/image/upload/v1796818008/Captura_de_pantalla_2026-12-09_a_las_9.06.16_a._m..png
 photoCredit: "Foto: Jerzy Goliszewzki"
 titular_principal: false
-sponsorName: Ministerio de las Culturas
+sponsorName: ""
 ---
 **La Red de Residencias Artísticas «Al Otro Lado» reúne artistas visuales y de nuevos medios a través de investigaciones interdisciplinarias en espacios culturales ubicados en Antofagasta, Valparaíso, Valdivia, Chiloé y Tierra del Fuego, promoviendo procesos de creación situados y el intercambio con comunidades y ecosistemas locales. Este [proyecto es financiado por el Programa de Fomento y Desarrollo de Ecosistemas Creativos del Ministerio de las Culturas, las Artes y el Patrimonio, convocatoria 2025](https://www.cultura.gob.cl/convocatorias/ministerio-de-las-culturas-anuncia-convocatoria-2025-para-la-creacion-y-fortalecimiento-de-redes-de-gestion-en-el-ecosistema-creativo/).**
 
