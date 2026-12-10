@@ -4,7 +4,7 @@ title: Abel Pintos estrena "Veneno y Puñal" y cierra un 2026 marcado por el Gra
 description: El cantante argentino lanzó su nuevo sencillo y videoclip sobre la
   lucha por soltar un vínculo dañino, tras llenar cinco veces el Teatro Gran Rex
   y sostener el éxito radial de "Ibuprofeno".
-pubDate: 2026-11-29T12:25:23.699Z
+pubDate: 2026-12-01T12:25:23.699Z
 category:
   - Cultura
 author: Violeta Chang
