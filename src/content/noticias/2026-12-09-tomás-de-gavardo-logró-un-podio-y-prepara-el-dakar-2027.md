@@ -2,7 +2,7 @@
 title: Tomás de Gavardo logró un podio y prepara el Dakar 2027
 description: Obtuvo el tercer lugar en la Copa GT2i del Copec RallyMobil y ahora
   va rumbo a un Dakar 2027 histórico entre Portugal y Marruecos.
-pubDate: 2026-12-09T03:09:32.014Z
+pubDate: 2026-12-08T20:50:32.014Z
 category:
   - Deportes
 slug_personalizado: tomas-de-gavardo-podio-copec-rallymobil-dakar-2027
