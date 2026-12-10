@@ -7,7 +7,7 @@ description: Tras las diligencias transfronterizas que marcaron la investigació
   los hermanos Camilo y Johnny Ñanco Pérez, que fueron interceptados junto al
   estadounidense Matthew Alexi Carballo, quien registraba antecedentes pero fue
   dejado en libertad.
-pubDate: 2026-12-10T01:20:18.797Z
+pubDate: 2026-12-09T22:00:18.797Z
 category:
   - Crónica
   - Judicial
