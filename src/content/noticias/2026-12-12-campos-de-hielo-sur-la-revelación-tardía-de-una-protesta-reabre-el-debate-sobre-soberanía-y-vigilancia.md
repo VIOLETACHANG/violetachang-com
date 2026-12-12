@@ -23,7 +23,7 @@ tags:
   - Defensa
 image: https://res.cloudinary.com/b436ebkd/image/upload/v1796916654/Captura_de_pantalla_2026-12-10_a_las_11.49.52_a._m..png
 photoCredit: "Foto: Archivo Violeta Chang"
-titular_principal: false
+titular_principal: true
 ---
 **En los hielos del extremo sur, donde el clima borra huellas en cuestión de horas y el acceso terrestre resulta complejo incluso para patrullas especializadas, la disputa entre Chile y Argentina volvió a instalar una pregunta de fondo:** 
 
