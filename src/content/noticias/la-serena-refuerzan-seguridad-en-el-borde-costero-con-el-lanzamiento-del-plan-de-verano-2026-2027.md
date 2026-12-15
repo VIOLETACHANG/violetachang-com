@@ -10,7 +10,7 @@ category:
   - Utilidad Pública
 slug_personalizado: la-serena-refuerzan-seguridad-en-el-borde-costero-con-el-lanzamiento-del-plan-de-verano-2026-2027
 author: Henry Carlos
-authorRole: Directora
+authorRole: ""
 tags_fijas:
   - Coquimbo
   - Comunicado
