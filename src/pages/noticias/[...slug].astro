@@ -27,10 +27,10 @@ export async function getStaticPaths() {
 
   return noticias.map((entry) => {
     const personalizado = entry.data.slug_personalizado
-      ? limpiarSlug(entry.data.slug_personalizado)
+      ? limpiarSlugInner(entry.data.slug_personalizado)
       : '';
     return {
-      params: { slug: personalizado || limpiarSlug(entry.data.title) },
+      params: { slug: personalizado || entry.slug },
       props: { entry },
     };
   });
@@ -40,8 +40,8 @@ const { entry } = Astro.props;
 const { Content } = await entry.render();
 
 const slugFinal = entry.data.slug_personalizado
-  ? limpiarSlug(entry.data.slug_personalizado) || limpiarSlug(entry.data.title)
-  : limpiarSlug(entry.data.title);
+  ? limpiarSlug(entry.data.slug_personalizado) || entry.slug
+  : entry.slug;
 
 function slugifyTag(value: string): string {
   return value
