@@ -57,7 +57,7 @@ No basta con detener las descargas. Necesitamos garantías de que esto no volver
 
 Ninguna empresa, por más poder económico que tenga, puede estar por sobre la ley. El acceso al agua, la salud de las personas y la protección de nuestros ecosistemas están primero.
 
-Por **Gustavo Gatica Villarroel**
+**Gustavo Gatica Villarroel**
 
 Diputado de la República
 
