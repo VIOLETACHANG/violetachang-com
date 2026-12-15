@@ -9,7 +9,7 @@ category:
   - Judicial
   - Crónica
   - Utilidad Pública
-slug_personalizado: el-nuevo-vínculo-criminal-que-pesa-sobre-andes-iron
+slug_personalizado: el-nuevo-vinculo-criminal-que-pesa-sobre-andes-iron
 author: Joaquín Letelier
 authorRole: ""
 tags_fijas:
