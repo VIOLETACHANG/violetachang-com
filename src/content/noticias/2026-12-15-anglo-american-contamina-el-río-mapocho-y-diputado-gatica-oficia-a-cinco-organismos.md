@@ -11,7 +11,7 @@ category:
   - Crónica
   - Ciencia y Tecnología
   - Utilidad Pública
-slug_personalizado: anglo-american-contamina-el-rio-mapocho-y-diputado-gatica-oficia-a-cinco-organismos
+slug_personalizado: anglo-american-contamina-el-rio-mapocho-diputado-gatica-oficia-cinco-organismos
 author: Violeta Chang
 authorRole: ""
 tags_fijas:
