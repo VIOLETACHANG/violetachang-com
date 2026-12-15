@@ -5,7 +5,7 @@ description: '"Exigimos explicaciones, responsabilidades y sanciones", señaló 
   legislador tras oficiar a cinco instituciones por las descargas de minera Los
   Bronces que mantienen detenidas seis de las ocho plantas potabilizadoras de la
   cuenca.'
-pubDate: 2026-12-14T00:18:51.388Z
+pubDate: 2026-12-13T20:18:51.388Z
 category:
   - Medioambiente
   - Crónica
