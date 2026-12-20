@@ -70,9 +70,9 @@ Por su parte, el **diputado Gustavo Gatica**, exigió que Anglo American no reto
 
 La emergencia abrió además un debate sobre la capacidad de fiscalización del Estado
 
-La diputada Constanza Schonhaut informó que pidió a la Contraloría revisar la reasignación de 27 funcionarios de fiscalización de la DGA y la reducción de sus metas para 2026, que según sus antecedentes, llegó a 40% en la Región Metropolitana. 
+La **diputada Constanza Schonhaut** informó que pidió a la Contraloría revisar la reasignación de 27 funcionarios de fiscalización de la DGA y la reducción de sus metas para 2026, que según sus antecedentes, llegó a 40% en la Región Metropolitana. 
 
-"Prevenir desastres ambientales como el de Anglo American en Los Bronces requiere más fiscalización, no menos", sostuvo. El Ministerio de Obras Públicas había señalado a BioBioChile que la reasignación reordenó las metas, pero no debilitó la capacidad fiscalizadora. 
+**"Prevenir desastres ambientales como el de Anglo American en Los Bronces requiere más fiscalización, no menos",** sostuvo. El Ministerio de Obras Públicas había señalado a BioBioChile que la reasignación reordenó las metas, pero no debilitó la capacidad fiscalizadora. 
 
 ## Diez razones para mantener la paralización preventiva
 
@@ -158,8 +158,12 @@ El riesgo depende del pH y de la concentración en el punto de contacto. Las aut
 
 **10. Exposición alimentaria si los cultivos absorbieron metales:** 
 
-Algunos metales, incluido el cadmio, pueden pasar desde el suelo a las plantas. Los análisis pendientes de cultivos y suelos permitirán determinar si esa vía se materializó en zonas concretas.
+Algunos metales, incluido el cadmio, pueden pasar desde el suelo a las plantas. Los análisis pendientes de cultivos y suelos permitirán determinar si esa vía se materializó en zonas concretas.[](https://tribunalambiental.cl/por-10-dias-corridos-tribunal-autorizo-paralizacion-de-faenas-de-los-bronces/)
 
-La evidencia disponible no permite afirmar que ya exista una intoxicación poblacional ni una contaminación generalizada de cosechas, pero sí **acredita un riesgo real y en curso**: hay una segunda descarga, hay concentraciones de **manganeso de hasta 94 veces el referente de riego en el cauce, hay análisis de cultivos pendientes y hay un sistema de fiscalización cuestionado**. En ese escenario, la [paralización preventiva](https://www.meganoticias.cl/nacional/539055-tribunal-ambiental-autoriza-paralizacion-10-dias-mineral-los-bronces-contaminacion-rio-san-francisco-19-12-2026.html) y la alerta sanitaria no son un exceso, son el mínimo. No se trata de esperar a que el daño se confirme en las personas para actuar, sino de [impedir que se produzca](https://www.gobiernosantiago.cl/2026/12/15/informe-del-gobierno-de-santiago-revela-que-el-manganeso-en-el-rio-mapocho-alcanzo-casi-94-veces-el-limite-para-riego/).
+[](https://tribunalambiental.cl/por-10-dias-corridos-tribunal-autorizo-paralizacion-de-faenas-de-los-bronces/)La evidencia disponible no permite afirmar que ya exista una intoxicación poblacional ni una contaminación generalizada de cosechas, pero sí **acredita un riesgo real en curso, por ácido y manganeso que supera 12 veces el límite permitido**: hay una segunda descarga, hay concentraciones de **manganeso de hasta 94 veces el referente de riego en el cauce, hay análisis de cultivos pendientes y hay un sistema de fiscalización cuestionado**. En ese escenario, la [paralización preventiva](https://www.meganoticias.cl/nacional/539055-tribunal-ambiental-autoriza-paralizacion-10-dias-mineral-los-bronces-contaminacion-rio-san-francisco-19-12-2026.html) y la alerta sanitaria no son un exceso, son el mínimo. No se trata de esperar a que el daño se confirme en las personas para actuar, sino de [impedir que se produzca](https://www.gobiernosantiago.cl/2026/12/15/informe-del-gobierno-de-santiago-revela-que-el-manganeso-en-el-rio-mapocho-alcanzo-casi-94-veces-el-limite-para-riego/).
 
-Más información aquí: <https://tribunalambiental.cl/por-10-dias-corridos-tribunal-autorizo-paralizacion-de-faenas-de-los-bronces/>
+Más información aquí: 
+
+<https://tribunalambiental.cl/por-10-dias-corridos-tribunal-autorizo-paralizacion-de-faenas-de-los-bronces/>
+
+[https://www.biobiochile.cl/especial/bbcl-investiga/noticias/articulos/2026/12/08/manganeso-12-veces-sobre-lo-tratable-y-acido-al-rio-como-los-bronces-termino-contaminando-el-mapocho.shtml](https://tribunalambiental.cl/por-10-dias-corridos-tribunal-autorizo-paralizacion-de-faenas-de-los-bronces/)
