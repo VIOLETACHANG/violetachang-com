@@ -7,7 +7,7 @@ pubDate: 2026-12-02T11:45:09.466Z
 category:
   - Utilidad Pública
   - Cultura
-slug_personalizado: red-de-residencias-artísticas-al-otro-lado-conecta-cinco-territorios-de-chile
+slug_personalizado: red_de_residencias_artísticas_al_otro_lado_conecta_cinco_territorios_de_chile
 author: Soledad Hernández
 authorRole: ""
 tags_fijas:
@@ -17,7 +17,7 @@ tags_fijas:
   - Arte
   - Chile
 image: https://res.cloudinary.com/b436ebkd/image/upload/v1796818008/Captura_de_pantalla_2026-12-09_a_las_9.06.16_a._m..png
-photoCredit: "Foto: Jerzy Goliszewzki"
+photoCredit: Jerzy Goliszewzki
 titular_principal: false
 sponsorName: ""
 ---
