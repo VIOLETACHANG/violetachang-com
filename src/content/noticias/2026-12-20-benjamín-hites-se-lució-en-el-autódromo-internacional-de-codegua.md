@@ -6,6 +6,7 @@ description: El piloto chileno se prepara intensamente para la temporada de
 pubDate: 2026-12-19T22:57:15.514Z
 category:
   - Deportes
+slug_personalizado: benjamin-hites-se-lucio-en-el-autodromo-internacional-de-codegua
 author: Juan Esteban Lastra
 authorRole: ""
 tags_fijas:
