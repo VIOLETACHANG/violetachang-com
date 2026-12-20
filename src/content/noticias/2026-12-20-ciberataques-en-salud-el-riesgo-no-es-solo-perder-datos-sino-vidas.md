@@ -6,6 +6,7 @@ pubDate: 2026-12-16T11:26:26.499Z
 category:
   - Opinión
   - Ciencia y Tecnología
+slug_personalizado: ciberataques-en-salud-el-riesgo-no-es-solo-perder-datos-sino-vidas
 author: Milan Djidara
 authorRole: ""
 tags_fijas:
