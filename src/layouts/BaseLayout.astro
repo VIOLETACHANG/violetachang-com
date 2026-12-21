@@ -317,6 +317,8 @@ function slugifyTaxonomy(value: string): string {
     <div class="secondary-nav__inner">
       <span class="secondary-nav__label">Explora también</span>
       <ul class="secondary-nav__list">
+        <li><a href={`/categorias/${slugifyTaxonomy('Salud')}/`}>Salud</a></li>
+        <li><a href={`/categorias/${slugifyTaxonomy('Seguridad')}/`}>Seguridad</a></li>
         <li><a href={`/categorias/${slugifyTaxonomy('Educación')}/`}>Educación</a></li>
         <li><a href={`/categorias/${slugifyTaxonomy('Reportajes')}/`}>Reportajes</a></li>
         <li><a href={`/categorias/${slugifyTaxonomy('Utilidad Pública')}/`}>Utilidad Pública</a></li>
