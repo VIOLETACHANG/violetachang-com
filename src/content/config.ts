@@ -13,7 +13,7 @@ const noticias = defineCollection({
       .default([])
       .transform((val) => (Array.isArray(val) ? val : val ? [val] : [])),
     slug_personalizado: z.string().optional(),
-    author: z.string().default('Violeta Chang B.'),
+    author: z.string().default('Violeta Chang'),
     authorRole: z.string().optional(),
     tags_fijas: z.array(z.string()).optional().default([]),
     tags: z.array(z.string()).optional().default([]),
