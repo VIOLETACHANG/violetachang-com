@@ -1,0 +1,176 @@
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+function slugifyAutor(valor: string): string {
+  return String(valor || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function limpiarSlug(valor: string): string {
+  return valor
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export async function getStaticPaths() {
+  const noticias = await getCollection('noticias');
+
+  function slugifyAutorInner(valor: string): string {
+    return String(valor || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+
+  const autoresMap = new Map<string, string>();
+  for (const nota of noticias) {
+    if (nota.data.author) {
+      const slug = slugifyAutorInner(nota.data.author);
+      if (slug && !autoresMap.has(slug)) {
+        autoresMap.set(slug, nota.data.author);
+      }
+    }
+  }
+
+  return Array.from(autoresMap.entries()).map(([slug, nombreAutor]) => ({
+    params: { autor: slug },
+    props: {
+      nombreAutor,
+      notasAutor: noticias
+        .filter((n) => slugifyAutorInner(n.data.author) === slug)
+        .sort((a, b) => new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime()),
+    },
+  }));
+}
+
+const { nombreAutor, notasAutor } = Astro.props;
+const esVioleta = slugifyAutor(nombreAutor) === 'violeta-chang';
+
+const fotoAutor = esVioleta ? 'https://violetachang.com' : 'https://violetachang.com/logo.png';
+const cargoAutor = esVioleta ? 'Directora Responsable • Periodista' : 'Colaborador / Redacción';
+const bioAutor = esVioleta
+  ? 'Periodista y Directora Responsable de Violeta Chang (Holding Le Merrer Chang SpA). Cobertura de actualidad nacional, investigación, medioambiente, crónica judicial y política desde Santiago de Chile.'
+  : `Artículos y publicaciones de ${nombreAutor} en Violeta Chang.`;
+const linkedinUrl = esVioleta ? 'https://linkedin.com' : '';
+
+const autorUrl = `https://violetachang.com{slugifyAutor(nombreAutor)}/`;
+
+const personSchema = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "mainEntity": {
+    "@type": "Person",
+    "name": nombreAutor,
+    "jobTitle": cargoAutor,
+    "image": fotoAutor,
+    "url": autorUrl,
+    ...(linkedinUrl ? { "sameAs": [linkedinUrl] } : {}),
+    "worksFor": {
+      "@type": "Organization",
+      "name": "Violeta Chang - Holding Le Merrer Chang SpA",
+      "url": "https://violetachang.com"
+    }
+  }
+});
+
+function fotoOptimizada(url: string | undefined, ancho: number) {
+  if (!url || !url.includes('/upload/')) return url || 'https://violetachang.com/logo.png';
+  return url.replace('/upload/', `/upload/f_auto,q_auto,w_${ancho},c_fill,g_auto,ar_16:9/`);
+}
+---
+
+<BaseLayout
+  title={`${nombreAutor} — Autor en Violeta Chang`}
+  description={bioAutor}
+  schema={personSchema}
+  image={fotoAutor}
+  canonicalUrl={autorUrl}
+>
+  <style>
+    .author-container { max-width: 1050px; margin: 35px auto; padding: 0 20px; }
+    .author-card {
+      display: flex; align-items: center; gap: 24px;
+      background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px;
+      padding: 28px; margin-bottom: 35px;
+    }
+    @media (max-width: 650px) { .author-card { flex-direction: column; text-align: center; } }
+    .author-avatar {
+      width: 120px; height: 120px; border-radius: 50%; object-fit: cover;
+      border: 3px solid #4C1D95; flex-shrink: 0;
+    }
+    .author-name { font-family: 'Merriweather', serif; font-size: 1.85rem; color: #1E1B4B; margin: 0 0 4px; }
+    .author-role { font-size: 0.92rem; font-weight: 700; color: #4C1D95; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+    .author-bio { color: #334155; font-size: 1rem; line-height: 1.5; margin-bottom: 14px; max-width: 65ch; }
+    .linkedin-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #0A66C2; color: #FFF; font-weight: 700; font-size: 0.9rem;
+      padding: 8px 16px; border-radius: 6px; text-decoration: none;
+    }
+    .linkedin-btn:hover { background: #004182; }
+    .count-heading { font-family: 'Merriweather', serif; font-size: 1.3rem; color: #1E1B4B; margin-bottom: 20px; border-bottom: 2px solid #4C1D95; padding-bottom: 8px; }
+    .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+    .news-card { border: 1px solid #E2E8F0; border-radius: 10px; overflow: hidden; background: #FFF; display: flex; flex-direction: column; }
+    .news-card img { width: 100%; height: 185px; object-fit: cover; }
+    .news-card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
+    .news-card-title { font-family: 'Merriweather', serif; font-size: 1.1rem; color: #1E1B4B; text-decoration: none; font-weight: 700; line-height: 1.35; margin-bottom: 8px; }
+    .news-card-title:hover { color: #4C1D95; }
+    .news-card-date { font-size: 0.82rem; color: #64748B; margin-top: auto; }
+  </style>
+
+  <div class="author-container">
+    <div class="author-card">
+      <img src={fotoAutor} alt={nombreAutor} class="author-avatar" />
+      <div>
+        <h1 class="author-name">{nombreAutor}</h1>
+        <div class="author-role">{cargoAutor}</div>
+        <p class="author-bio">{bioAutor}</p>
+        {linkedinUrl && (
+          <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" class="linkedin-btn">
+            Ver perfil profesional en LinkedIn →
+          </a>
+        )}
+      </div>
+    </div>
+
+    <h2 class="count-heading">
+      Mostrando {notasAutor.length} {notasAutor.length === 1 ? 'artículo publicado' : 'artículos publicados'} por {nombreAutor}
+    </h2>
+
+    <div class="news-grid">
+      {notasAutor.map((nota) => {
+        const slugNota = nota.data.slug_personalizado
+          ? limpiarSlug(nota.data.slug_personalizado) || nota.slug
+          : nota.slug;
+        const fecha = new Date(nota.data.pubDate).toLocaleDateString('es-CL', {
+          timeZone: 'America/Santiago',
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        });
+        return (
+          <article class="news-card">
+            <a href={`/noticias/${slugNota}/`}>
+              <img src={fotoOptimizada(nota.data.image, 600)} alt={nota.data.title} loading="lazy" />
+            </a>
+            <div class="news-card-body">
+              <a href={`/noticias/${slugNota}/`} class="news-card-title">{nota.data.title}</a>
+              <div class="news-card-date">{fecha}</div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</BaseLayout>
