@@ -94,11 +94,12 @@ function fotoOptimizada(url: string | undefined, ancho: number) {
   return url.replace('/upload/', `/upload/f_auto,q_auto,w_${ancho},c_fill,g_auto,ar_16:9/`);
 }
 
-const articuloUrl = `https://violetachang.com{slugFinal}/`;
-const autorUrl = `https://violetachang.com{slugAutor}/`;
+const dominio = 'https://violetachang.com';
+const linkedinVioleta = 'https://www.linkedin.com/in/violetachang/';
+const articuloUrl = dominio + '/noticias/' + slugFinal + '/';
 const imagenOg = entry.data.image
   ? fotoOptimizada(entry.data.image, 1200)
-  : 'https://violetachang.com';
+  : dominio + '/logo.png';
 
 const newsSchema = JSON.stringify({
   "@context": "https://schema.org",
@@ -116,15 +117,15 @@ const newsSchema = JSON.stringify({
     "@type": "Person",
     "name": entry.data.author,
     ...(slugAutor === 'violeta-chang' ? {
-      "url": "https://violetachang.com",
-      "image": "https://violetachang.com",
-      "sameAs": ["https://linkedin.com"]
+      "url": dominio + "/autor/violeta-chang/",
+      "image": dominio + "/violeta-chang.jpg",
+      "sameAs": [linkedinVioleta]
     } : {})
   }],
   "publisher": {
     "@type": "Organization",
     "name": "Violeta Chang - Holding Le Merrer Chang SpA",
-    "url": "https://violetachang.com"
+    "url": dominio
   }
 });
 ---
