@@ -70,7 +70,6 @@ const categorias = Array.isArray(entry.data.category)
     ? [entry.data.category]
     : [];
 
-// Elimina etiquetas repetidas incluso si difieren en mayúsculas o tildes
 const tagsRaw = [...(entry.data.tags_fijas ?? []), ...(entry.data.tags ?? [])];
 const tagsVistos = new Set<string>();
 const tags = tagsRaw.filter((tag) => {
