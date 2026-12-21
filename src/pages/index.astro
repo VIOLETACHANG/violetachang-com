@@ -13,11 +13,27 @@ const noticias = todasLasNoticias.sort(
 
 // Prioriza la noticia más reciente marcada como "titular_principal"; si no hay ninguna, usa la última publicada
 const principal = noticias.find((n) => n.data.titular_principal) ?? noticias[0];
-const secundarias = principal ? noticias.filter((n) => n.id !== principal.id) : [];
+
+function slugifyTaxonomy(value: string): string {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' y ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
 
 function obtenerSlug(item: (typeof noticias)[number]): string {
   const personalizado = item.data.slug_personalizado?.trim();
-  return personalizado || item.slug;
+  const base = personalizado || item.slug;
+  return String(base || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 }
 
 function obtenerCategorias(item: (typeof noticias)[number]): string[] {
@@ -32,6 +48,39 @@ function esPatrocinado(item: (typeof noticias)[number]): boolean {
   return lista.includes('Patrocinados') || Boolean(item.data.sponsored) || Boolean(item.data.sponsorName);
 }
 
+// Máximo 3 noticias por categoría en la portada y tope de 30 secundarias hacia abajo
+const MAX_POR_CATEGORIA = 3;
+const MAX_SECUNDARIAS = 30;
+
+const contadorCategorias = new Map<string, number>();
+
+if (principal) {
+  for (const cat of obtenerCategorias(principal)) {
+    const clave = slugifyTaxonomy(cat);
+    contadorCategorias.set(clave, (contadorCategorias.get(clave) ?? 0) + 1);
+  }
+}
+
+const secundarias: typeof noticias = [];
+for (const item of noticias) {
+  if (principal && item.id === principal.id) continue;
+
+  const cats = obtenerCategorias(item);
+  const superaLimite = cats.some(
+    (cat) => (contadorCategorias.get(slugifyTaxonomy(cat)) ?? 0) >= MAX_POR_CATEGORIA
+  );
+
+  if (!superaLimite) {
+    secundarias.push(item);
+    for (const cat of cats) {
+      const clave = slugifyTaxonomy(cat);
+      contadorCategorias.set(clave, (contadorCategorias.get(clave) ?? 0) + 1);
+    }
+  }
+
+  if (secundarias.length >= MAX_SECUNDARIAS) break;
+}
+
 function fotoOptimizada(url: string | undefined, ancho: number) {
   if (!url || !url.includes('/upload/')) return url;
   return url.replace('/upload/', `/upload/f_auto,q_auto,w_${ancho},c_fill,g_auto,ar_16:9/`);
@@ -42,18 +91,32 @@ function fotoOptimizada(url: string | undefined, ancho: number) {
     .container { max-width: 1200px; margin: 25px auto; padding: 0 20px; display: grid; grid-template-columns: 2.3fr 1fr; gap: 30px; }
     @media (max-width: 850px) { .container { grid-template-columns: 1fr; } }
     .hero-news { background: #F8FAFC; border-radius: 12px; overflow: hidden; border: 1px solid #E2E8F0; margin-bottom: 25px; }
-    .hero-news img { width: 100%; max-height: 420px; object-fit: cover; }
+    .hero-img-link { display: block; overflow: hidden; }
+    .hero-news img { width: 100%; max-height: 420px; object-fit: cover; display: block; }
     .hero-content { padding: 24px; }
     .badges-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-    .badge { display: inline-block; background: #4C1D95; color: #FFF; font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 4px; text-transform: uppercase; }
+    .badge {
+      display: inline-block;
+      background: #4C1D95;
+      color: #FFF;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+    .badge:hover { background: #6D28D9; }
     .badge-sponsored { background: #F59E0B; color: #000; }
+    .badge-sponsored:hover { background: #D97706; }
     .hero-content h2 a { font-family: 'Merriweather', serif; font-size: 1.85rem; color: #1E1B4B; text-decoration: none; }
     .hero-content h2 a:hover { color: #36005B; }
     .meta { font-size: 0.85rem; color: #475569; margin: 10px 0; }
     .news-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
     @media (max-width: 600px) { .news-grid { grid-template-columns: 1fr; } }
     .card { border: 1px solid #E2E8F0; border-radius: 10px; padding: 18px; background: #FFF; }
-    .card img { width: 100%; height: 180px; object-fit: cover; border-radius: 6px; margin-bottom: 10px; }
+    .card-img-link { display: block; overflow: hidden; border-radius: 6px; margin-bottom: 10px; }
+    .card img { width: 100%; height: 180px; object-fit: cover; display: block; }
     .card h3 a { font-family: 'Merriweather', serif; font-size: 1.15rem; color: #1E1B4B; text-decoration: none; }
     .card h3 a:hover { color: #6D28D9; }
     aside { display: flex; flex-direction: column; gap: 22px; }
@@ -73,20 +136,22 @@ function fotoOptimizada(url: string | undefined, ancho: number) {
       {principal && (
         <article class="hero-news">
           {principal.data.image && (
-            <img src={fotoOptimizada(principal.data.image, 1200)} alt={principal.data.title} />
+            <a href={`/noticias/${obtenerSlug(principal)}/`} class="hero-img-link">
+              <img src={fotoOptimizada(principal.data.image, 1200)} alt={principal.data.title} />
+            </a>
           )}
           <div class="hero-content">
             <div class="badges-row">
               {obtenerCategorias(principal).map((cat) => (
-                <span class="badge">{cat}</span>
+                <a href={`/categorias/${slugifyTaxonomy(cat)}/`} class="badge">{cat}</a>
               ))}
               {esPatrocinado(principal) && (
-                <span class="badge badge-sponsored">
+                <a href={`/categorias/${slugifyTaxonomy('Patrocinados')}/`} class="badge badge-sponsored">
                   Contenido Patrocinado {principal.data.sponsorName ? `• ${principal.data.sponsorName}` : ''}
-                </span>
+                </a>
               )}
             </div>
-            <h2><a href={`/noticias/${obtenerSlug(principal)}`}>{principal.data.title}</a></h2>
+            <h2><a href={`/noticias/${obtenerSlug(principal)}/`}>{principal.data.title}</a></h2>
             <div class="meta">
               Por <strong>{principal.data.author}</strong> {principal.data.authorRole ? `(${principal.data.authorRole})` : ''} • {new Date(principal.data.pubDate).toLocaleDateString('es-CL')}
             </div>
@@ -99,15 +164,19 @@ function fotoOptimizada(url: string | undefined, ancho: number) {
         {secundarias.map((item) => (
           <article class="card">
             {item.data.image && (
-              <img src={fotoOptimizada(item.data.image, 600)} alt={item.data.title} loading="lazy" />
+              <a href={`/noticias/${obtenerSlug(item)}/`} class="card-img-link">
+                <img src={fotoOptimizada(item.data.image, 600)} alt={item.data.title} loading="lazy" />
+              </a>
             )}
             <div class="badges-row">
               {obtenerCategorias(item).map((cat) => (
-                <span class="badge">{cat}</span>
+                <a href={`/categorias/${slugifyTaxonomy(cat)}/`} class="badge">{cat}</a>
               ))}
-              {esPatrocinado(item) && <span class="badge badge-sponsored">Patrocinado</span>}
+              {esPatrocinado(item) && (
+                <a href={`/categorias/${slugifyTaxonomy('Patrocinados')}/`} class="badge badge-sponsored">Patrocinado</a>
+              )}
             </div>
-            <h3><a href={`/noticias/${obtenerSlug(item)}`}>{item.data.title}</a></h3>
+            <h3><a href={`/noticias/${obtenerSlug(item)}/`}>{item.data.title}</a></h3>
             <div class="meta">
               Por <strong>{item.data.author}</strong> • {new Date(item.data.pubDate).toLocaleDateString('es-CL')}
             </div>
