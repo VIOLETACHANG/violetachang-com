@@ -23,7 +23,7 @@ function slugifyAutor(valor: string): string {
 }
 
 function slugifyTag(value: string): string {
-  return String(value || '')
+  return String(valor || '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
@@ -245,4 +245,16 @@ const newsSchema = JSON.stringify({
       </div>
     </aside>
   </div>
+
+  <script>
+    const enlacesCuerpo = document.querySelectorAll('.article-body a[href]');
+    for (const enlace of enlacesCuerpo) {
+      const href = (enlace.getAttribute('href') || '').trim();
+      if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) {
+        continue;
+      }
+      enlace.setAttribute('target', '_blank');
+      enlace.setAttribute('rel', 'noopener noreferrer');
+    }
+  </script>
 </BaseLayout>
