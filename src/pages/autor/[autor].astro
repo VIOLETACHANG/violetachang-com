@@ -1,3 +1,4 @@
+---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
@@ -12,7 +13,7 @@ function slugifyAutor(valor: string): string {
 }
 
 function limpiarSlug(valor: string): string {
-  return valor
+  return String(valor || '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
@@ -24,15 +25,14 @@ function limpiarSlug(valor: string): string {
 export async function getStaticPaths() {
   const noticias = await getCollection('noticias');
 
-  function slugifyAutorInner(valor: string): string {
-    return String(valor || '')
+  const slugifyAutorInner = (valor: string): string =>
+    String(valor || '')
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
       .trim()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '');
-  }
 
   const autoresMap = new Map<string, string>();
   for (const nota of noticias) {
@@ -56,16 +56,17 @@ export async function getStaticPaths() {
 }
 
 const { nombreAutor, notasAutor } = Astro.props;
-const esVioleta = slugifyAutor(nombreAutor) === 'violeta-chang';
+const slugAutor = slugifyAutor(nombreAutor);
+const esVioleta = slugAutor === 'violeta-chang';
 
-const fotoAutor = esVioleta ? 'https://violetachang.com' : 'https://violetachang.com/logo.png';
+const dominio = 'https://violetachang.com';
+const fotoAutor = esVioleta ? `${dominio}/violeta-chang.jpg` : `${dominio}/logo.png`;
 const cargoAutor = esVioleta ? 'Directora Responsable • Periodista' : 'Colaborador / Redacción';
 const bioAutor = esVioleta
   ? 'Periodista y Directora Responsable de Violeta Chang (Holding Le Merrer Chang SpA). Cobertura de actualidad nacional, investigación, medioambiente, crónica judicial y política desde Santiago de Chile.'
   : `Artículos y publicaciones de ${nombreAutor} en Violeta Chang.`;
-const linkedinUrl = esVioleta ? 'https://linkedin.com' : '';
-
-const autorUrl = `https://violetachang.com{slugifyAutor(nombreAutor)}/`;
+const linkedinUrl = esVioleta ? 'https://www.linkedin.com/in/violetachang/' : '';
+const autorUrl = `${dominio}/autor/${slugAutor}/`;
 
 const personSchema = JSON.stringify({
   "@context": "https://schema.org",
@@ -80,13 +81,13 @@ const personSchema = JSON.stringify({
     "worksFor": {
       "@type": "Organization",
       "name": "Violeta Chang - Holding Le Merrer Chang SpA",
-      "url": "https://violetachang.com"
+      "url": dominio
     }
   }
 });
 
 function fotoOptimizada(url: string | undefined, ancho: number) {
-  if (!url || !url.includes('/upload/')) return url || 'https://violetachang.com/logo.png';
+  if (!url || !url.includes('/upload/')) return url || `${dominio}/logo.png`;
   return url.replace('/upload/', `/upload/f_auto,q_auto,w_${ancho},c_fill,g_auto,ar_16:9/`);
 }
 ---
