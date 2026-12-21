@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 function limpiarSlug(valor: string): string {
-  return valor
+  return String(valor || '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
@@ -22,22 +22,31 @@ function slugifyAutor(valor: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
+function slugifyTag(value: string): string {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' y ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
 export async function getStaticPaths() {
   const noticias = await getCollection('noticias');
 
-  function limpiarSlugInner(valor: string): string {
-    return valor
+  const normalizar = (valor: string): string =>
+    String(valor || '')
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
       .trim()
       .replace(/[^a-z0-9-]+/g, '-')
       .replace(/^-+|-+$/g, '');
-  }
 
   return noticias.map((entry) => {
     const personalizado = entry.data.slug_personalizado
-      ? limpiarSlugInner(entry.data.slug_personalizado)
+      ? normalizar(entry.data.slug_personalizado)
       : '';
     return {
       params: { slug: personalizado || entry.slug },
@@ -55,32 +64,28 @@ const slugFinal = entry.data.slug_personalizado
 
 const slugAutor = slugifyAutor(entry.data.author);
 
-function slugifyTag(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/&/g, ' y ')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
-}
-
 const categorias = Array.isArray(entry.data.category)
   ? entry.data.category
   : entry.data.category
     ? [entry.data.category]
     : [];
 
-const tags = [...new Set([
-  ...(entry.data.tags_fijas ?? []),
-  ...(entry.data.tags ?? []),
-])];
+// Elimina etiquetas repetidas incluso si difieren en mayúsculas o tildes
+const tagsRaw = [...(entry.data.tags_fijas ?? []), ...(entry.data.tags ?? [])];
+const tagsVistos = new Set<string>();
+const tags = tagsRaw.filter((tag) => {
+  const clave = slugifyTag(tag);
+  if (!clave || tagsVistos.has(clave)) return false;
+  tagsVistos.add(clave);
+  return true;
+});
 
 const esPatrocinado =
   categorias.includes('Patrocinados') ||
   Boolean(entry.data.sponsored) ||
   Boolean(entry.data.sponsorName);
-const esComunicado = tags.includes('Comunicado');
+const esComunicado = tags.some((t) => slugifyTag(t) === 'comunicado');
+
 const fechaPublicacion = new Date(entry.data.pubDate);
 const fechaFormateadaChile = fechaPublicacion.toLocaleDateString('es-CL', {
   timeZone: 'America/Santiago',
@@ -96,10 +101,11 @@ function fotoOptimizada(url: string | undefined, ancho: number) {
 
 const dominio = 'https://violetachang.com';
 const linkedinVioleta = 'https://www.linkedin.com/in/violetachang/';
-const articuloUrl = dominio + '/noticias/' + slugFinal + '/';
+const articuloUrl = `${dominio}/noticias/${slugFinal}/`;
+const autorUrl = `${dominio}/autor/${slugAutor}/`;
 const imagenOg = entry.data.image
   ? fotoOptimizada(entry.data.image, 1200)
-  : dominio + '/logo.png';
+  : `${dominio}/logo.png`;
 
 const newsSchema = JSON.stringify({
   "@context": "https://schema.org",
@@ -117,8 +123,8 @@ const newsSchema = JSON.stringify({
     "@type": "Person",
     "name": entry.data.author,
     ...(slugAutor === 'violeta-chang' ? {
-      "url": dominio + "/autor/violeta-chang/",
-      "image": dominio + "/violeta-chang.jpg",
+      "url": autorUrl,
+      "image": `${dominio}/violeta-chang.jpg`,
       "sameAs": [linkedinVioleta]
     } : {})
   }],
@@ -148,7 +154,7 @@ const newsSchema = JSON.stringify({
     .meta-box { border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; padding: 10px 0; margin-bottom: 20px; font-size: 0.9rem; color: #475569; }
     .author-link { color: #4C1D95; font-weight: 700; text-decoration: none; }
     .author-link:hover { text-decoration: underline; }
-    .main-img { width: 100%; border-radius: 10px; max-height: 480px; object-fit: cover; }
+    .main-img { width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; max-height: 480px; object-fit: cover; }
     .photo-credit { font-size: 0.8rem; color: #64748B; font-style: italic; margin: 6px 0 22px; }
     .article-body { font-size: 1.08rem; max-width: 68ch; }
     .article-body p { margin-bottom: 18px; }
