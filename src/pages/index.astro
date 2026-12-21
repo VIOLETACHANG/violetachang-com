@@ -48,9 +48,9 @@ function esPatrocinado(item: (typeof noticias)[number]): boolean {
   return lista.includes('Patrocinados') || Boolean(item.data.sponsored) || Boolean(item.data.sponsorName);
 }
 
-// Máximo 3 noticias por categoría en la portada y tope de 30 secundarias hacia abajo
-const MAX_POR_CATEGORIA = 3;
-const MAX_SECUNDARIAS = 30;
+// Máximo 5 noticias por categoría en la portada y tope de 38 secundarias hacia abajo
+const MAX_POR_CATEGORIA = 5;
+const MAX_SECUNDARIAS = 38;
 
 const contadorCategorias = new Map<string, number>();
 
