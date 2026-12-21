@@ -40,6 +40,8 @@ collections:
           - "Sociedad"
           - "Ciencia y Tecnología"
           - "Patrocinados"
+          - "Salud"
+          - "Seguridad"
           - "Educación"
           - "Reportajes"
           - "Utilidad Pública"
@@ -136,10 +138,14 @@ collections:
           - "Japón"
           - "Crimen Organizado"
           - "Policial"
-          - "Fiacalía"
+          - "Fiscalía"
           - "PDI"
           - "Carabineros de Chile"
-      - { label: "Etiquetas nuevas a tu gusto", name: "tags", widget: "list", required: false }
+      - label: "Etiquetas nuevas a tu gusto (2 o 3 palabras)"
+        name: "tags"
+        widget: "list"
+        required: false
+        allow_add: true
       - { label: "Fotografía Principal (Cloudinary)", name: "image", widget: "image", required: false }
       - { label: "Crédito de la Fotografía", name: "photoCredit", widget: "string", default: "Foto: Archivo Violeta Chang", required: false }
       - { label: "Enlace Video YouTube o TikTok", name: "videoUrl", widget: "string", required: false }
