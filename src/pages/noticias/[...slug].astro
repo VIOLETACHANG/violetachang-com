@@ -1,4 +1,3 @@
----
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
@@ -9,6 +8,16 @@ function limpiarSlug(valor: string): string {
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function slugifyAutor(valor: string): string {
+  return String(valor || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 }
 
@@ -42,6 +51,8 @@ const { Content } = await entry.render();
 const slugFinal = entry.data.slug_personalizado
   ? limpiarSlug(entry.data.slug_personalizado) || entry.slug
   : entry.slug;
+
+const slugAutor = slugifyAutor(entry.data.author);
 
 function slugifyTag(value: string): string {
   return value
@@ -82,10 +93,11 @@ function fotoOptimizada(url: string | undefined, ancho: number) {
   return url.replace('/upload/', `/upload/f_auto,q_auto,w_${ancho},c_fill,g_auto,ar_16:9/`);
 }
 
-const articuloUrl = `https://violetachang.com/noticias/${slugFinal}/`;
+const articuloUrl = `https://violetachang.com{slugFinal}/`;
+const autorUrl = `https://violetachang.com{slugAutor}/`;
 const imagenOg = entry.data.image
   ? fotoOptimizada(entry.data.image, 1200)
-  : 'https://violetachang.com/logo.png';
+  : 'https://violetachang.com';
 
 const newsSchema = JSON.stringify({
   "@context": "https://schema.org",
@@ -99,7 +111,15 @@ const newsSchema = JSON.stringify({
   ...(entry.data.image ? { "image": [fotoOptimizada(entry.data.image, 1200)] } : {}),
   "datePublished": fechaPublicacion.toISOString(),
   "dateModified": fechaPublicacion.toISOString(),
-  "author": [{ "@type": "Person", "name": entry.data.author }],
+  "author": [{
+    "@type": "Person",
+    "name": entry.data.author,
+    "url": autorUrl,
+    ...(slugAutor === 'violeta-chang' ? {
+      "image": "https://violetachang.com",
+      "sameAs": ["https://linkedin.com"]
+    } : {})
+  }],
   "publisher": {
     "@type": "Organization",
     "name": "Violeta Chang - Holding Le Merrer Chang SpA",
@@ -124,6 +144,8 @@ const newsSchema = JSON.stringify({
     h1.article-title { font-family: 'Merriweather', serif; font-size: 2.1rem; line-height: 1.25; color: #1E1B4B; margin-bottom: 12px; }
     .lead { font-size: 1.15rem; color: #334155; margin-bottom: 18px; font-weight: 500; }
     .meta-box { border-top: 1px solid #E2E8F0; border-bottom: 1px solid #E2E8F0; padding: 10px 0; margin-bottom: 20px; font-size: 0.9rem; color: #475569; }
+    .author-link { color: #4C1D95; font-weight: 700; text-decoration: none; }
+    .author-link:hover { text-decoration: underline; }
     .main-img { width: 100%; border-radius: 10px; max-height: 480px; object-fit: cover; }
     .photo-credit { font-size: 0.8rem; color: #64748B; font-style: italic; margin: 6px 0 22px; }
     .article-body { font-size: 1.08rem; max-width: 68ch; }
@@ -153,7 +175,7 @@ const newsSchema = JSON.stringify({
       <h1 class="article-title">{entry.data.title}</h1>
       <p class="lead">{entry.data.description}</p>
       <div class="meta-box">
-        Por <strong>{entry.data.author}</strong> {entry.data.authorRole ? `(${entry.data.authorRole})` : ''} • Publicado el {fechaFormateadaChile}
+        Por <a href={`/autor/${slugAutor}/`} class="author-link">{entry.data.author}</a> {entry.data.authorRole ? `(${entry.data.authorRole})` : ''} • Publicado el {fechaFormateadaChile}
       </div>
 
       {entry.data.image && (
