@@ -115,8 +115,8 @@ const newsSchema = JSON.stringify({
   "author": [{
     "@type": "Person",
     "name": entry.data.author,
-    "url": autorUrl,
     ...(slugAutor === 'violeta-chang' ? {
+      "url": "https://violetachang.com",
       "image": "https://violetachang.com",
       "sameAs": ["https://linkedin.com"]
     } : {})
@@ -176,7 +176,11 @@ const newsSchema = JSON.stringify({
       <h1 class="article-title">{entry.data.title}</h1>
       <p class="lead">{entry.data.description}</p>
       <div class="meta-box">
-        Por <a href={`/autor/${slugAutor}/`} class="author-link">{entry.data.author}</a> {entry.data.authorRole ? `(${entry.data.authorRole})` : ''} • Publicado el {fechaFormateadaChile}
+        Por {slugAutor === 'violeta-chang' ? (
+          <a href="/autor/violeta-chang/" class="author-link">{entry.data.author}</a>
+        ) : (
+          <strong>{entry.data.author}</strong>
+        )} {entry.data.authorRole ? `(${entry.data.authorRole})` : ''} • Publicado el {fechaFormateadaChile}
       </div>
 
       {entry.data.image && (
