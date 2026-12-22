@@ -14,8 +14,7 @@ tags_fijas:
   - Comunicado
   - Internacional
   - Conciertos
-tags:
-  - Pink Floyd
+tags: []
 image: https://res.cloudinary.com/b436ebkd/image/upload/v1797978035/Captura_de_pantalla_2026-12-22_a_las_7.19.36_p._m..png
 photoCredit: Hipgnosis (1977) © Sony Music Entertainment
 titular_principal: false
