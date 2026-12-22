@@ -15,6 +15,7 @@ tags_fijas:
   - Cartelera
 tags:
   - Attaque 77
+image: https://res.cloudinary.com/b436ebkd/image/upload/v1797980455/Captura_de_pantalla_2026-12-22_a_las_7.49.36_p._m..png
 photoCredit: "Foto: Bizarro"
 titular_principal: false
 ---
