@@ -7,6 +7,7 @@ description: Grabación del concierto del 12 de mayo de 1977 en Portland estará
 pubDate: 2026-12-22T22:33:27.612Z
 category:
   - Cultura
+slug_personalizado: pink_floyd_rescato_casetes_ineditos_de_su_gira_1977
 author: Macarena Miranda
 authorRole: ""
 tags_fijas:
