@@ -14,8 +14,10 @@ tags_fijas:
   - Música
   - Comunicado
   - Conciertos
+tags:
+  - Pink Floyd
 image: https://res.cloudinary.com/b436ebkd/image/upload/v1797978035/Captura_de_pantalla_2026-12-22_a_las_7.19.36_p._m..png
-photoCredit: "Foto: Hipgnosis (1977) © Sony Music Entertainment"
+photoCredit: Hipgnosis (1977)
 titular_principal: false
 ---
 **Pink Floyd publicó grabaciones en casete recientemente descubiertas de su legendaria gira In The Flesh de 1977. Registradas durante su concierto del 12 de mayo de 1977 en el Memorial Coliseum de Portland, Oregón, estas grabaciones ofrecen una perspectiva auténtica y sin filtros de una de las giras más veneradas de la banda. Las canciones estarán disponibles temporalmente para escuchar en streaming durante dos semanas, y los fans podrán estar atentos a nuevas joyas perdidas de los archivos que se darán a conocer en las próximas semanas. La noticia llega antes del lanzamiento de Animals 50, previsto para el 22 de enero a través de Sony Music.**
