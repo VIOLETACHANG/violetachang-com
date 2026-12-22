@@ -9,7 +9,7 @@ category:
   - Cultura
 slug_personalizado: pink_floyd_rescato_casetes_ineditos_de_su_gira_de_1977
 author: Macarena Miranda
-authorRole: Directora
+authorRole: ""
 tags_fijas:
   - Música
   - Conciertos
