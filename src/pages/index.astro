@@ -49,8 +49,8 @@ function esPatrocinado(item: (typeof noticias)[number]): boolean {
 }
 
 // Máximo 5 noticias por categoría en la portada y tope de 38 secundarias hacia abajo
-const MAX_POR_CATEGORIA = 5;
-const MAX_SECUNDARIAS = 38;
+const MAX_POR_CATEGORIA = 9;
+const MAX_SECUNDARIAS = 50;
 
 const contadorCategorias = new Map<string, number>();
 
@@ -86,7 +86,7 @@ function fotoOptimizada(url: string | undefined, ancho: number) {
   return url.replace('/upload/', `/upload/f_auto,q_auto,w_${ancho},c_fill,g_auto,ar_16:9/`);
 }
 ---
-<BaseLayout title="Violeta Chang | Veritas Ante Omnia — Portal de Noticias">
+<BaseLayout title="Violeta Chang | Portal de Noticias — Veritas Ante Omnia">
   <style>
     .container { max-width: 1200px; margin: 25px auto; padding: 0 20px; display: grid; grid-template-columns: 2.3fr 1fr; gap: 30px; }
     @media (max-width: 850px) { .container { grid-template-columns: 1fr; } }
