@@ -20,7 +20,50 @@ const {
 const baseSite = Astro.site ?? new URL('https://violetachang.com');
 const computedCanonical =
   canonicalUrl ?? new URL(Astro.url.pathname, baseSite).toString();
+const defaultSchema = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "NewsMediaOrganization",
+      "@id": "https://violetachang.com/#organization",
+      "name": "Violeta Chang",
+      "url": "https://violetachang.com/",
+      "logo": "https://violetachang.com/logo.png",
+      "description": "Noticias, medio de comunicación, actualidad, portal digital de Holding Le Merrer Chang SpA.",
+      "parentOrganization": {
+        "@type": "Organization",
+        "name": "Holding Le Merrer Chang SpA"
+      },
+      "founder": { "@id": "https://violetachang.com/#director" },
+      "editor": { "@id": "https://violetachang.com/#director" },
+      "sameAs": [
+        "https://www.tiktok.com/@violetachang.cl",
+        "https://www.youtube.com/channel/UCrMYUkg4uMVeXLdRahSNXqw",
+        "https://www.linkedin.com/showcase/violeta-chang",
+        "https://www.linkedin.com/company/lemerrerchang",
+        "https://www.facebook.com/share/1FAwJBN2BH/",
+        "https://x.com/violetachang"
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://violetachang.com/#director",
+      "name": "Violeta Chang",
+      "jobTitle": "Periodista / Directora",
+      "description": "Violeta Chang, autora y periodista. Fundadora y directora de violetachang.com: noticias, reporteo, actualidad. Publicista y Diseñadora",
+      "worksFor": { "@id": "https://violetachang.com/#organization" },
+      "sameAs": [
+        "https://web.facebook.com/changvioleta/",
+        "https://www.linkedin.com/in/violetachang/",
+        "https://x.com/violetachang",
+        "https://www.instagram.com/violetachang.cl/",
+        "https://www.tiktok.com/@violetachangnoticias"
+      ]
+    }
+  ]
+});
 
+const schemaToRender = schema ?? defaultSchema;
 const MAIN_MENU_CATEGORIES = [
   'Política',
   'Judicial',
@@ -65,7 +108,7 @@ function slugifyTaxonomy(value: string): string {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  {schema && <script type="application/ld+json" set:html={schema} />}
+  <script type="application/ld+json" set:html={schemaToRender} />
   <style is:global>
     :root {
       --bg-main: #FFFFFF;
